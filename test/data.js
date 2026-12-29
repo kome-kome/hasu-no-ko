@@ -1,0 +1,30 @@
+// 文のデータのテスト。書きもらしと、答えが分かれてしまう文を見つける。
+(function (root) {
+  'use strict';
+  const R = root.Rules, D = root.Data, { test, eq, ok, none } = root.Kit;
+  const all = Object.values(D.byId), lines = D.eps.flatMap((e) => e.scenes.flatMap((s) => s.parts.flatMap((p) => [...p.before, ...p.after])));
+
+  test('データ: 4話 × 5場面 × 7段 × 2問 = 280文がそろっている', () => {
+    eq(D.eps.length, 4, '話'); none(D.eps.filter((e) => e.scenes.length !== R.SCENES).map((e) => e.title), '場面の数');
+    none(D.eps.flatMap((e) => e.scenes.flatMap((s, i) => s.parts.flatMap((p, j) => R.LEVELS.filter((_, lv) => !p.set[lv]).map((l) => `${e.no}-${i + 1}-${l.id}-${'AB'[j]}`)))), '無い文'); eq(all.length, 280);
+  });
+  test('データ: どの文にも、文法・訳・解説・まぎらわしいカードがある', () => { none(all.filter((s) => !s.g || !s.vi || !s.tip || !s.decoys.length || s.decoys.some((d) => !d.t)).map((s) => s.id), '足りない文'); });
+  test('データ: 「教える」文には、勘違いのせりふと訳がある', () => { none(all.filter((s) => s.id.endsWith('A') && !s.decoys.some((d) => d.slip && d.slip[0] && d.slip[1])).map((s) => s.id), '無い文'); });
+  test('データ: 漢字には、全部ふりがながある', () => {
+    const texts = [...all.flatMap((s) => [s.g, ...s.cards, ...s.decoys.flatMap((d) => [d.t, d.slip ? d.slip[0] : ''])]), ...lines.map((l) => l.ja), ...D.eps.flatMap((e) => [e.title, ...e.scenes.flatMap((s) => [s.title, ...s.parts.map((p) => p.want[0])])])];
+    none(texts.filter((t) => R.bare(t).length).map((t) => `${t} (${R.bare(t)})`), 'ふりがなの無い漢字');
+  });
+  test('データ: カードが重ならない。まぎらわしいカードが、答えと同じにならない', () => { none(all.filter((s) => { const t = [...s.cards, ...s.decoys.map((d) => d.t)].map((x) => R.plain(x)); return new Set(t).size !== t.length; }).map((s) => s.id), '重なる文'); });
+  test('データ: かかり方の数が合い、書いてある順で必ず通じる', () => { none(all.filter((s) => s.heads.some((h) => h.length !== s.cards.length - 1 || h.some((x, i) => !(x > i && x < s.cards.length))) || R.judge(s, s.cards).kind !== 'ok').map((s) => s.id), '合わない文'); });
+  test('データ: カードは3〜6枚。上の段ほど、まぎらわしいカードが多い', () => {
+    none(all.filter((s) => s.cards.length < 3 || s.cards.length > 6).map((s) => `${s.id}(${s.cards.length})`), '枚数'); const n = [1, 1, 2, 2, 2, 3, 3];
+    none(all.filter((s) => s.decoys.length !== n[s.lv]).map((s) => `${s.id}(${s.decoys.length})`), 'まぎらわしいカードの数');
+  });
+  test('データ: せりふには全部訳があり、町の人と背景の絵がある', () => {
+    none(lines.filter((l) => !l.ja || !l.vi || (l.who && l.who !== 'me' && !root.View.CAST[l.who]) || (l.mood && !root.View.MOODS.includes(l.mood))).map((l) => l.ja || '(空)'), 'せりふ');
+    none(D.eps.flatMap((e) => e.scenes.flatMap((s) => s.parts.filter((p) => !root.View.PLACES.includes(p.bg) || (p.with && !root.View.CAST[p.with]) || !p.want[0] || !p.want[1]).map(() => s.title))), '場面');
+  });
+  test('データ: 訳と解説は、文字化けや書きかけが無い', () => { none([...all.flatMap((s) => [[s.id, s.vi], [s.id, s.tip]]), ...lines.map((l) => [l.ja, l.vi])].filter(([, v]) => /undefined|TODO|\uFFFD|\s{2,}/.test(v)).map(([id]) => id), 'おかしな文字'); });
+  test('データ: 同じ文が2度出ない', () => { const seen = new Map(); none(all.filter((s) => { const t = R.plain(s.cards.join('')), had = seen.has(t); seen.set(t, s.id); return had; }).map((s) => s.id), '同じ文'); });
+  ok(true, '');
+})(window);

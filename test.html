@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>はすの子とことば テスト</title>
+<style>body{font:15px/1.8 sans-serif;margin:24px auto;max-width:900px;padding:0 16px;color:#12403f}.ok{color:#1d6b3e}.ng{color:#b3261e;font-weight:700}#summary{font-size:18px;font-weight:700}</style>
+</head>
+<body>
+<h1>はすの子とことば テスト</h1>
+<p id="summary">実行中です…</p>
+<ul id="tests"></ul>
+<script>window.missed = []; addEventListener('error', (e) => missed.push(e.target.src ? `${e.target.getAttribute('src')} を読み込めません` : `${e.message} (${e.filename}:${e.lineno})`), true);</script>
+<script src="./rules/text.js"></script>
+<script src="./rules/judge.js"></script>
+<script src="./rules/level.js"></script>
+<script src="./data/kit.js"></script>
+<script src="./data/ep1.js"></script>
+<script src="./rules/story.js"></script>
+<script src="./rules/recall.js"></script>
+<script src="./rules/save.js"></script>
+<script src="./view/hasu.js"></script>
+<script src="./view/cast.js"></script>
+<script src="./view/places.js"></script>
+<script src="./test/kit.js"></script>
+<script src="./test/rules.js"></script>
+<script src="./test/data.js"></script>
+<script src="./test/files.js"></script>
+</body>
+</html>
