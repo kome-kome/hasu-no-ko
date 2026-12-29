@@ -24,6 +24,8 @@
     for (const p of R.parse(src, V.name())) f.append(p.r ? h('ruby', p.t, h('rt', p.r)) : p.t);
     return f;
   }
+  // できあがった文。行がカードの切れ目でだけ変わるように、カードごとに包む
+  const whole = (s) => s.cards.map((t, i) => h('span.word', ja(i === s.cards.length - 1 ? R.join([t]) : t)));
   const vi = (src) => h('span.vi', { lang: 'vi' }, src.split('{name}').join(V.name()));
   const icon = (id) => h('span.ic', { svg: V.ICON[id] });
   const iconButton = (id, label, onclick, cls = '') => h(`button.round${cls}`, { onclick, 'aria-label': label, title: label }, icon(id));
@@ -66,5 +68,5 @@
       box.showModal();
     });
   }
-  Object.assign(V, { h, ja, vi, icon, iconButton, viToggle, stage, sheet });
+  Object.assign(V, { h, ja, vi, whole, icon, iconButton, viToggle, stage, sheet });
 })(window);

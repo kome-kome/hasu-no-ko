@@ -62,7 +62,8 @@ button:disabled { cursor: default; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 /* 全体の形: 上に舞台、下に言葉 */
-.scene { height: 100dvh; max-width: 560px; margin: 0 auto; display: grid; grid-template-rows: auto minmax(140px, 31dvh) minmax(0, 1fr); padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+.scene { height: 100dvh; max-width: 560px; margin: 0 auto; display: grid; grid-template-rows: auto minmax(140px, 31dvh) minmax(0, 1fr); padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); transition: grid-template-rows .35s var(--ease); }
+.scene.tight { grid-template-rows: auto minmax(110px, 19dvh) minmax(0, 1fr); }
 .bar { display: flex; align-items: center; gap: 6px; padding: calc(env(safe-area-inset-top) + 4px) 8px 4px; min-height: 52px; }
 .where { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; padding-left: 4px; }
 .where span.ja { white-space: normal; }
@@ -93,7 +94,7 @@ button:disabled { cursor: default; }
 .talk .name { font-weight: 700; color: var(--flower); font-size: 15px; }
 .words { font-size: 20px; line-height: 1.95; }
 .told .words { color: var(--ink-soft); }
-.vi-body { background: #e9f4ef; border-radius: 12px; padding: 10px 14px; font-size: 16px; }
+.vi-body { white-space: pre-line; background: #e9f4ef; border-radius: 12px; padding: 10px 14px; font-size: 16px; }
 .talk > .row { margin-top: 8px; }
 .talk > .row > .main { margin-left: auto; }
 
@@ -132,7 +133,7 @@ button:disabled { cursor: default; }
 .verdict { font-size: 26px; font-weight: 700; line-height: 1.6; }
 .shown .verdict { font-size: 20px; }
 .whole { font-size: 21px; line-height: 2; }
-.word { border-radius: 8px; transition: background .15s; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.word { display: inline-block; border-radius: 8px; transition: background .15s; }
 .word.lit { background: var(--gold); }
 .good .quiet, .good .vi-button:not([aria-expanded="true"]) { background: #fff; }
 .good .quiet.on { background: var(--gold); }
@@ -214,7 +215,7 @@ input[role="switch"]:checked::after { transform: translateX(24px); }
 
 /* 広い画面では、舞台と言葉を横に並べる */
 @media (min-width: 900px) and (min-height: 480px) {
-  .scene { max-width: 1120px; height: min(100dvh, 780px); grid-template: auto minmax(0, 1fr) / 1.05fr 1fr; margin-top: max(0px, calc((100dvh - 780px) / 2)); }
+  .scene, .scene.tight { max-width: 1120px; height: min(100dvh, 780px); grid-template: auto minmax(0, 1fr) / 1.05fr 1fr; margin-top: max(0px, calc((100dvh - 780px) / 2)); }
   .bar { grid-column: 1 / -1; }
   .stage { border-radius: 24px 0 0 24px; }
   .scene .play { border-radius: 0 24px 24px 0; }
@@ -224,7 +225,7 @@ input[role="switch"]:checked::after { transform: translateX(24px); }
 }
 /* 背の低い画面 (スマホを横にしたとき) */
 @media (max-height: 479px) and (min-width: 600px) {
-  .scene { max-width: none; grid-template: auto minmax(0, 1fr) / 38% 1fr; }
+  .scene, .scene.tight { max-width: none; grid-template: auto minmax(0, 1fr) / 38% 1fr; }
   .bar { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {

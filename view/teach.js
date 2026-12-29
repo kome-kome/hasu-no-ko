@@ -26,7 +26,7 @@
       const line = [];
       const stem = h('div.stem', { 'aria-label': '並べた言葉', role: 'group' }), pond = h('div.pond', { 'aria-label': '言葉のカード', role: 'group' });
       const foot = h('div.foot'), say = h('div.react', { 'aria-live': 'polite' });
-      const mean = V.viToggle(s.vi, { onshow: () => { if (!over && !tries) hinted = true; } });
+      const mean = V.viToggle(want[1] ? `${want[1]}\n→ ${s.vi}` : s.vi, { onshow: () => { if (!over && !tries) hinted = true; } });
       const ask = h('div.want', h('p', ja(want[0])), mean.button, mean.body);
 
       const leaf = (c, i, onclick) => h(`button.leaf${c.wilt ? '.wilt' : ''}`, { onclick, disabled: c.wilt, style: `--tilt:${((i * 37) % 7) - 3}deg;--wait:${(i * 0.37) % 2}s` }, ja(c.t));
@@ -40,6 +40,7 @@
 
       function react([jaText, viText], extra) {
         say.replaceChildren(h('p.said', ja(jaText)), h('p.why', vi(viText)), ...(extra || []));
+        V.play.parentNode.classList.add('tight'); // 解説のぶん、絵を小さくしてカードを見えるようにする
       }
       function check() {
         const out = R.judge(s, line.map((c) => c.t));
@@ -57,9 +58,10 @@
       // 通じた (good) か、2回間違えて正しい文を見せるとき
       function finish(good) {
         over = true;
+        V.play.parentNode.classList.remove('tight');
         onReact(good ? 'happy' : 'talk', good);
         if (good) V.sound.play('good');
-        const whole = h('p.whole', s.cards.map((t) => h('span.word', ja(t))), R.join(s.cards).slice(s.cards.join('').length));
+        const whole = h('p.whole', V.whole(s));
         const chant = h('button.quiet', { onclick: () => together(whole, chant) }, icon('mouth'), ja('いっしょに言[い]う'));
         const why = V.viToggle(s.tip, { label: 'Giải thích' });
         const mean2 = V.viToggle(s.vi);

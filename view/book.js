@@ -7,7 +7,7 @@
   // 1文の行: 文・声・訳
   function wordRow(s) {
     const m = V.viToggle(s.vi), why = V.viToggle(s.tip, { label: 'Giải thích' });
-    return h('li.word-row', h('p.line', ja(R.join(s.cards))),
+    return h('li.word-row', h('p.line', V.whole(s)),
       h('div.row.tools', V.voice.ready() && h('button.quiet.small', { onclick: () => V.voice.say(R.plain(R.join(s.cards), V.name())), 'aria-label': '聞く' }, icon('sound')), m.button, why.button), m.body, why.body);
   }
   const page = (title, ...body) => V.show(h('main.page', h('header.bar', V.iconButton('back', '部屋へもどる', () => { V.voice.stop(); V.go('room'); }), h('h1.where', ja(title))), h('div.sheet-body', body)));
