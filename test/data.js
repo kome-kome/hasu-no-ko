@@ -15,7 +15,7 @@
     none(texts.filter((t) => R.bare(t).length).map((t) => `${t} (${R.bare(t)})`), 'ふりがなの無い漢字');
   });
   test('データ: カードが重ならない。まぎらわしいカードが、答えと同じにならない', () => { none(all.filter((s) => { const t = [...s.cards, ...s.decoys.map((d) => d.t)].map((x) => R.plain(x)); return new Set(t).size !== t.length; }).map((s) => s.id), '重なる文'); });
-  test('データ: かかり方の数が合い、書いてある順で必ず通じる', () => { none(all.filter((s) => s.heads.some((h) => h.length !== s.cards.length - 1 || h.some((x, i) => !(x > i && x < s.cards.length))) || R.judge(s, s.cards).kind !== 'ok').map((s) => s.id), '合わない文'); });
+  test('データ: かかり方の数が合い、書いてある順で必ず通じる', () => { none(all.filter((s) => s.heads.some((h) => h.length !== s.cards.length - 1 || !R.allOrders({ cards: s.cards, heads: [h] }).length) || R.judge(s, s.cards).kind !== 'ok').map((s) => s.id), '合わない文'); });
   test('データ: カードは3〜6枚。上の段ほど、まぎらわしいカードが多い', () => {
     none(all.filter((s) => s.cards.length < 3 || s.cards.length > 6).map((s) => `${s.id}(${s.cards.length})`), '枚数'); const n = [1, 1, 2, 2, 2, 3, 3];
     none(all.filter((s) => s.decoys.length !== n[s.lv]).map((s) => `${s.id}(${s.decoys.length})`), 'まぎらわしいカードの数');

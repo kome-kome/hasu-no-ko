@@ -8,6 +8,7 @@
   // heads を書いていない文は、となりへ順にかかる (並びは1通り)
   const chain = (n) => Array.from({ length: n - 1 }, (_, i) => i + 1);
   // '233/133' のように書くと、かかり方が何通りかある文になる
+  // 前のカードの番号も書ける。'12345/13425' なら、2と3を入れかえた並びだけを足す
   const readHeads = (text, n) => (text ? text.split('/').map((s) => [...s].map(Number)) : [chain(n)]);
 
   // order: カードの番号を、並べた順に入れたもの

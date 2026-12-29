@@ -18,7 +18,7 @@ Data.ep({
           N3a: ['〜たばかり', 'きのう|引[ひ]っ越[こ]してきた|ばかりの|{name}です', 'だけの>引[ひ]っ越[こ]すだけ？ すぐ帰[かえ]っちゃうの？>Chỉ chuyển đến thôi à? Rồi về ngay sao?|ばかりに', 'Cháu là {name}, vừa mới chuyển đến hôm qua ạ.', '「động từ thể た + ばかり」 = vừa mới… Khi đứng trước danh từ thì thêm の: ばかりの + danh từ.'],
           N3b: ['〜ことになりました', 'このたび、|こちらに|住[す]む|ことに|なりました', '住[す]んだ>もう住[す]み終[お]わったの？ じゃあ、さようなら？>Ở xong rồi à? Vậy là tạm biệt sao?|ことが', 'Từ nay cháu sẽ sống ở đây ạ.', '「thể từ điển + ことになりました」 = đã được quyết định là sẽ… Đây là cách báo tin khiêm tốn, không nhấn mạnh ý muốn của mình.', '2234'],
           N2a: ['〜にあたり', '引[ひ]っ越[こ]しに|あたり、|一言[ひとこと]|ごあいさつに|伺[うかが]いました', 'つれて、|いらっしゃいました>えらい人[ひと]が、いらっしゃったの？ どこ、どこ？>Có người quan trọng đến à? Đâu, đâu?', 'Nhân dịp chuyển đến, cháu xin sang chào bác một lời ạ.', '「danh từ / động từ thể từ điển + にあたり」 = nhân dịp, khi bắt đầu một việc quan trọng. Nói về mình thì dùng 伺う (khiêm nhường), không dùng いらっしゃる.', '1434'],
-          N2b: ['〜次第[しだい]です', 'こちらで|お世話[せわ]に|なりたく、|ごあいさつに|伺[うかが]った|次第[しだい]です', '次第[しだい]に>だんだん、あいさつするの？ 少[すこ]しずつ？>Chào từ từ à? Mỗi lần một chút?|なっても、|お世話[せわ]が', 'Từ nay cháu mong được bác giúp đỡ, nên cháu xin đến chào ạ.', '「thể thường + 次第です」 ở cuối câu = chính vì vậy nên…, cách giải thích lý do rất trang trọng. 「次第に」 lại có nghĩa là dần dần.', '22445'],
+          N2b: ['〜次第[しだい]です', 'こちらで|お世話[せわ]に|なりたく、|ごあいさつに|伺[うかが]った|次第[しだい]です', '次第[しだい]に>だんだん、あいさつするの？ 少[すこ]しずつ？>Chào từ từ à? Mỗi lần một chút?|なっても、|お世話[せわ]が', 'Từ nay cháu mong được bác giúp đỡ, nên cháu xin đến chào ạ.', '「thể thường + 次第です」 ở cuối câu = chính vì vậy nên…, cách giải thích lý do rất trang trọng. 「次第に」 lại có nghĩa là dần dần.', '12445'],
           N1: ['〜かたがた', 'ごあいさつ|かたがた、|お顔[かお]を|拝見[はいけん]しに|参[まい]りました', 'ご覧[らん]になりに>えっ、見[み]られちゃうの？ はずかしい……>Ơ, mình sẽ bị ngắm à? Ngại quá…|ごとく、|参[まい]られました', 'Cháu đến để chào hỏi, nhân thể xin được gặp bác ạ.', '「danh từ + かたがた」 = nhân thể, kết hợp với việc… (trang trọng). 拝見する và 参る là khiêm nhường, dùng cho hành động của mình.', '1434'],
         },
         after: [
@@ -29,18 +29,18 @@ Data.ep({
       B: {
         with: 'suzume',
         before: [
-          ['', 'となりのドアが開[あ]いて、すずめさんが顔[かお]を出[だ]しました。', 'Cửa nhà bên cạnh mở ra, chị chim sẻ ló mặt ra.'],
+          ['', 'となりのドアが開[あ]いて、すずめさんが顔[かお]を出[だ]しました。', 'Cửa nhà bên cạnh mở ra, chị Sẻ ló mặt ra.'],
           ['suzume', 'あら、どなた？', 'Ồ, ai đấy nhỉ?'],
           ['me', 'えっと、さっきの言[い]い方[かた]で……', 'Ừm, dùng cách nói lúc nãy…', 'shy'],
         ],
-        want: ['となりのすずめさんにも、自分[じぶん]のことを伝[つた]えたい。', 'Muốn giới thiệu bản thân với chị chim sẻ nhà bên.'],
+        want: ['となりのすずめさんにも、自分[じぶん]のことを伝[つた]えたい。', 'Muốn giới thiệu bản thân với chị Sẻ nhà bên.'],
         set: {
           N5: ['〜から来[き]ました', '遠[とお]い|所[ところ]から|来[き]ました', '所[ところ]で', 'Em đến từ một nơi xa.', '「から」 = từ (nơi xuất phát). 「で」 = tại (nơi xảy ra hành động), không đi với 来る theo nghĩa này.'],
           N4: ['〜と言[い]います', '今日[きょう]から|となりに|住[す]む|{name}と|言[い]います', '住[す]んで', 'Em tên là {name}, từ hôm nay sẽ sống ở nhà bên cạnh ạ.', 'Trước danh từ dùng thể thường (住む), không dùng thể て (住んで).', '2234'],
           N3a: ['〜たばかり', '昨日[きのう]の夜[よる]、|となりの|部屋[へや]に|着[つ]いた|ばかりです', '着[つ]く|だけです', 'Em vừa mới đến phòng bên cạnh tối qua ạ.', '', '3234'],
           N3b: ['〜ことになりました', 'となりの|部屋[へや]を|借[か]りる|ことに|なりました', '貸[か]す|借[か]りた', 'Em sẽ thuê phòng bên cạnh ạ.', '借りる = thuê, mượn; 貸す = cho thuê, cho mượn. Trước ことになりました dùng thể từ điển.'],
           N2a: ['〜にあたり', '新[あたら]しい|生活[せいかつ]を|始[はじ]めるに|あたり、|ごあいさつに|来[き]ました', 'つれて、|始[はじ]めたに', 'Nhân dịp bắt đầu cuộc sống mới, em xin sang chào chị ạ.', '', '12355'],
-          N2b: ['〜次第[しだい]です', '今後[こんご]|お付[つ]き合[あ]い|いただきたく、|お声[こえ]を|おかけした|次第[しだい]です', '次第[しだい]に|いただいても、|おかけになった', 'Em mong từ nay được chị giúp đỡ, nên mới bắt chuyện ạ.', 'おかけした là khiêm nhường (mình làm), おかけになった là tôn kính (người khác làm). 「次第です」 giải thích lý do một cách trang trọng.', '22445'],
+          N2b: ['〜次第[しだい]です', '今後[こんご]|お付[つ]き合[あ]い|いただきたく、|お声[こえ]を|おかけした|次第[しだい]です', '次第[しだい]に|いただいても、|おかけになった', 'Em mong từ nay được chị giúp đỡ, nên mới bắt chuyện ạ.', 'おかけした là khiêm nhường (mình làm), おかけになった là tôn kính (người khác làm). 「次第です」 giải thích lý do một cách trang trọng.', '12445'],
           N1: ['〜かたがた', '引[ひ]っ越[こ]しの|ごあいさつ|かたがた、|お菓子[かし]を|お持[も]ちしました', 'ばかりに、|ごとく、|お持[も]ちになりました', 'Em mang chút bánh sang, nhân thể chào chị vì mới chuyển đến ạ.', '「danh từ + かたがた」 = nhân thể. お持ちする là khiêm nhường (mình mang), お持ちになる là tôn kính (người khác mang).', '1244'],
         },
         after: [
@@ -60,7 +60,7 @@ Data.ep({
         want: ['もえるごみを、いつ捨[す]てるのか知[し]りたい。', 'Muốn biết khi nào vứt rác cháy được.'],
         set: {
           N5: ['何曜日[なんようび]ですか', 'もえるごみは|何曜日[なんようび]|ですか', '何人[なんにん]>ごみは……3人[にん]？ ごみさん？>Rác thì… ba người? Anh Rác à?', 'Rác cháy được thì vứt vào thứ mấy ạ?', '何曜日 = thứ mấy. 何人 = mấy người. Từ để hỏi 何 đi kèm với đơn vị phù hợp.'],
-          N4: ['〜ばいいですか', 'ごみは|何曜日[なんようび]に|出[だ]せば|いいですか', '出[だ]すと>ごみを出[だ]すと……何[なに]が起[お]こるの？ ドキドキ……>Hễ vứt rác ra thì… chuyện gì sẽ xảy ra? Hồi hộp quá…', 'Rác thì nên vứt vào thứ mấy ạ?', '「thể ば + いいですか」 đi với từ để hỏi = nên làm thế nào thì được? Dùng để xin chỉ dẫn.', '223'],
+          N4: ['〜ばいいですか', 'ごみは|何曜日[なんようび]に|出[だ]せば|いいですか', '出[だ]しても>いつ出[だ]しても、いいの？ じゃあ、毎日[まいにち]出[だ]そう！>Vứt lúc nào cũng được à? Vậy ngày nào cũng vứt!', 'Rác thì nên vứt vào thứ mấy ạ?', '「thể ば + いいですか」 đi với từ để hỏi = nên làm thế nào thì được? Dùng để xin chỉ dẫn. 「từ để hỏi + 〜ても」 = … nào cũng.', '223'],
           N3a: ['〜ばいいか', 'もえるごみは|いつ|出[だ]せば|いいか|教[おし]えてください', '出[だ]すのに>ごみを出[だ]すのに、いい服[ふく]がいるの？>Đi vứt rác mà cần mặc đồ đẹp à?|いいですか', 'Xin chỉ cho cháu nên vứt rác cháy được vào lúc nào ạ.', 'Câu hỏi nằm bên trong câu khác thì dùng thể thường + か: 「いつ出せばいいか」 + 教えてください. Không dùng です ở giữa câu.', '2234'],
           N3b: ['〜ことになっている', 'この町[まち]では、|いつ|出[だ]す|ことに|なっていますか', '出[だ]した|していますか>大家[おおや]さんが、自分[じぶん]で決[き]めたの？ えらい！>Bác tự quyết định à? Oách ghê!', 'Ở thị trấn này, quy định vứt rác vào lúc nào ạ?', '「ことになっている」 = có quy định là…; 「ことにしている」 = tự mình quyết định và giữ thói quen.', '2234'],
           N2a: ['〜に従[したが]って', '決[き]まりに|従[したが]って|出[だ]したいので、|曜日[ようび]を|教[おし]えていただけますか', '従[したが]えて>決[き]まりを、家来[けらい]にするの？ 強[つよ]い！>Bắt quy định làm người hầu à? Mạnh ghê!|教[おし]えてさしあげますか', 'Cháu muốn vứt đúng theo quy định, bác cho cháu biết thứ mấy được không ạ?', '「danh từ + に従って」 = làm theo… 「〜ていただけますか」 = nhờ người khác làm cho mình một cách lịch sự.', '1244'],
@@ -80,7 +80,7 @@ Data.ep({
         want: ['びんを捨[す]てる場所[ばしょ]を知[し]りたい。', 'Muốn biết chỗ vứt chai thuỷ tinh.'],
         set: {
           N5: ['どこですか', 'びんの|ごみ箱[ばこ]は|どこですか', 'だれですか', 'Thùng rác cho chai thuỷ tinh ở đâu ạ?', 'どこ = ở đâu, だれ = ai. 「AのB」 = B của A, từ bổ nghĩa đứng trước.'],
-          N4: ['〜ばいいですか', 'びんは|どこに|捨[す]てれば|いいですか', '捨[す]てると', 'Chai thuỷ tinh thì nên vứt ở đâu ạ?', '', '223'],
+          N4: ['〜ばいいですか', 'びんは|どこに|捨[す]てれば|いいですか', '捨[す]てても', 'Chai thuỷ tinh thì nên vứt ở đâu ạ?', '', '223'],
           N3a: ['〜ばいいか', 'びんは|どこに|置[お]けば|いいか|わかりますか', '置[お]くのに|いいですか', 'Chị có biết nên để chai thuỷ tinh ở đâu không ạ?', 'Câu hỏi nằm bên trong câu khác thì dùng thể thường + か: 「どこに置けばいいか」 + わかりますか.', '2234'],
           N3b: ['〜ことになっている', 'このアパートでは、|びんは|どこに|置[お]く|ことになっていますか', '置[お]いた|ことにしましょうか', 'Ở chung cư này, quy định để chai thuỷ tinh ở đâu ạ?', '「ことになっている」 = có quy định là… 「ことにしましょうか」 = hay là mình quyết định… nhé?', '3334'],
           N2a: ['〜に従[したが]って', 'ルールに|従[したが]って|分[わ]けたいので、|置[お]き場[ば]を|教[おし]えていただけますか', '従[したが]えて|分[わ]かれたいので、', 'Em muốn phân loại đúng theo quy định, chị chỉ cho em chỗ để được không ạ?', '「に従って」 = làm theo… 分ける = chia ra, phân loại (mình làm); 分かれる = tự tách ra.', '1244'],
@@ -101,7 +101,7 @@ Data.ep({
           ['suzume', 'ちょっと！ 今日[きょう]は、もえるごみの日[ひ]じゃないよ！', 'Này! Hôm nay không phải ngày vứt rác cháy được đâu!'],
           ['me', 'ひゃっ……！', 'Á…!', 'cry'],
         ],
-        want: ['まちがえたことを、すずめさんにあやまりたい。', 'Muốn xin lỗi chị chim sẻ vì đã nhầm.'],
+        want: ['まちがえたことを、すずめさんにあやまりたい。', 'Muốn xin lỗi chị Sẻ vì đã nhầm.'],
         set: {
           N5: ['〜をまちがえました', 'すみません、|曜日[ようび]を|まちがえました', '曜日[ようび]が>曜日[ようび]が、まちがえたの？ 悪[わる]いのは曜日[ようび]だ！>Thứ trong tuần bị nhầm à? Vậy là lỗi của nó!', 'Xin lỗi, em nhầm thứ ạ.', '「を」 chỉ đối tượng của hành động (nhầm cái gì). 「が」 chỉ người thực hiện (ai nhầm).'],
           N4: ['〜てしまいました', 'すみません、|曜日[ようび]を|まちがえて|しまいました', 'みました>ためしに、まちがえてみたの？ わざと？>Thử nhầm xem sao à? Cố ý hả?', 'Xin lỗi, em lỡ nhầm thứ mất rồi ạ.', '「thể て + しまいました」 = lỡ…, thể hiện sự hối tiếc. 「てみました」 = đã thử làm.'],
@@ -109,7 +109,7 @@ Data.ep({
           N3b: ['〜せいで', 'わたしの|確認不足[かくにんぶそく]の|せいで、|迷惑[めいわく]を|かけて|しまいました', 'おかげで、>おかげで？ いいことがあったの？ やったー！>“Nhờ có” à? Có chuyện vui hả? Hoan hô!|受[う]けて', 'Do em không kiểm tra kỹ nên đã làm phiền mọi người ạ.', '「せいで」 = tại, do (kết quả xấu). 「おかげで」 = nhờ (kết quả tốt). 迷惑をかける = làm phiền người khác.', '12445'],
           N2a: ['〜にもかかわらず', '昨日[きのう]|教[おし]えていただいた|にもかかわらず、|間違[まちが]えて|しまいました', 'からこそ、>教[おし]えてもらったから、間違[まちが]えたの？ 大家[おおや]さんのせい？>Chính vì được chỉ nên mới nhầm à? Lỗi của bác chủ nhà sao?|教[おし]えてさしあげた', 'Mặc dù hôm qua đã được chỉ cho, em vẫn lỡ nhầm mất ạ.', '「thể thường + にもかかわらず」 = mặc dù… nhưng vẫn… 「からこそ」 = chính vì…'],
           N2b: ['〜ばかりに', 'カレンダーを|よく|見[み]なかった|ばかりに、|ご迷惑[めいわく]を|おかけしました', 'ばかりか、>見[み]なかっただけじゃないの？ ほかにも、何[なに]かした？>Không chỉ là không xem thôi sao? Còn làm gì nữa à?|ばかりで、|いただきました', 'Chỉ vì không xem kỹ lịch mà em đã làm phiền mọi người ạ.', '「thể た / なかった + ばかりに」 = chỉ vì… mà dẫn đến kết quả xấu. 「ばかりか」 = không chỉ… mà còn…', '22355'],
-          N1: ['〜とはいえ', '知[し]らなかった|こととは|いえ、|大変[たいへん]|失礼[しつれい]|いたしました', 'なさいました>だれが、失礼[しつれい]をなさったの？ すずめさん？>Ai thất lễ cơ? Chị chim sẻ à?|いって、|くださいました', 'Dù là do không biết, em đã thật sự thất lễ ạ.', '「〜こととはいえ」 = dù nói là… nhưng (vẫn nhận lỗi). いたす là khiêm nhường (mình làm), なさる là tôn kính (người khác làm).'],
+          N1: ['〜とはいえ', '知[し]らなかった|こととは|いえ、|大変[たいへん]|失礼[しつれい]|いたしました', 'なさいました>だれが、失礼[しつれい]をなさったの？ すずめさん？>Ai thất lễ cơ? Chị Sẻ à?|いって、|くださいました', 'Dù là do không biết, em đã thật sự thất lễ ạ.', '「〜こととはいえ」 = dù nói là… nhưng (vẫn nhận lỗi). いたす là khiêm nhường (mình làm), なさる là tôn kính (người khác làm).'],
         },
         after: [
           ['suzume', 'あ……泣[な]かないで。最初[さいしょ]は、みんなまちがえるから。', 'A… đừng khóc. Lúc đầu ai cũng nhầm mà.'],
@@ -147,11 +147,11 @@ Data.ep({
           ['me', 'ここ、さっきも通[とお]った……', 'Chỗ này lúc nãy mình đi qua rồi mà…', 'sad'],
           ['inu', 'こんにちは。どうしましたか。', 'Xin chào. Có chuyện gì vậy?'],
         ],
-        want: ['スーパーに着[つ]けなくて困[こま]っている。いぬさんに助[たす]けてほしい。', 'Không tìm được đường đến siêu thị, muốn nhờ anh chó giúp.'],
+        want: ['スーパーに着[つ]けなくて困[こま]っている。いぬさんに助[たす]けてほしい。', 'Không tìm được đường đến siêu thị, muốn nhờ anh Cún giúp.'],
         set: {
           N5: ['〜たいです', 'スーパーへ|行[い]きたい|です', '行[い]く>もう行[い]くの？ まだ、道[みち]がわからないよ！>Đi luôn à? Đã biết đường đâu!', 'Tôi muốn đi đến siêu thị.', '「thể ます bỏ ます + たいです」 = muốn… 行く → 行きたい.'],
-          N4: ['〜を教[おし]えてください', 'スーパーまでの|行[い]き方[かた]を|教[おし]えて|ください', 'あげます>いぬさんに、教[おし]えてあげるの？ 道[みち]、知[し]ってたの？>Chỉ đường cho anh chó à? Cậu biết đường sao?', 'Xin chỉ cho tôi cách đi đến siêu thị.', '「てください」 = xin hãy làm cho tôi. 「てあげます」 = tôi làm cho người khác. 行き方 = cách đi.'],
-          N3a: ['〜たいんですが', 'スーパーに|行[い]きたいんですが、|どう|行[い]けば|いいでしょうか', '行[い]きたいのに、>だれかが、じゃましているの？ ひどい！>Có ai cản đường à? Quá đáng!|行[い]くと', 'Tôi muốn đi siêu thị, nên đi như thế nào ạ?', '「〜たいんですが、」 nêu tình huống trước rồi mới hỏi, nghe mềm mại hơn. 「のに」 thể hiện sự bất mãn.'],
+          N4: ['〜を教[おし]えてください', 'スーパーまでの|行[い]き方[かた]を|教[おし]えて|ください', 'あげます>いぬさんに、教[おし]えてあげるの？ 道[みち]、知[し]ってたの？>Chỉ đường cho anh Cún à? Cậu biết đường sao?', 'Xin chỉ cho tôi cách đi đến siêu thị.', '「てください」 = xin hãy làm cho tôi. 「てあげます」 = tôi làm cho người khác. 行き方 = cách đi.'],
+          N3a: ['〜たいんですが', 'スーパーに|行[い]きたいんですが、|どう|行[い]けば|いいでしょうか', '行[い]きたいのに、>だれかが、じゃましているの？ ひどい！>Có ai cản đường à? Quá đáng!|行[い]くのに', 'Tôi muốn đi siêu thị, nên đi như thế nào ạ?', '「〜たいんですが、」 nêu tình huống trước rồi mới hỏi, nghe mềm mại hơn. 「のに」 thể hiện sự bất mãn.'],
           N3b: ['〜ないうちに', '暗[くら]く|ならない|うちに、|スーパーに|着[つ]きたいんですが……', 'なる>暗[くら]くなるの、待[ま]つの？ こわいよ……>Đợi trời tối à? Sợ lắm…|あいだは、', 'Tôi muốn đến siêu thị trước khi trời tối…', '「thể ない + うちに」 = trước khi… (tranh thủ lúc chưa…).', '1244'],
           N2a: ['〜たところ', '地図[ちず]の|とおりに|歩[ある]いた|ところ、|道[みち]に|迷[まよ]ってしまいました', 'からには、>歩[ある]いたら、迷[まよ]わなきゃだめなの？>Đã đi thì phải lạc mới được à?|ものなら、', 'Tôi đi theo đúng bản đồ, thế mà lại bị lạc đường.', '「thể た + ところ」 = sau khi làm… thì (phát hiện, kết quả là)… 「からには」 = một khi đã… thì phải…', '12355'],
           N2b: ['〜ようがない', '地図[ちず]も|目印[めじるし]も|ないので、|探[さが]しようが|ないんです', 'あるんです>探[さが]し方[かた]が、あるんだ！ よかった……あれ？>Có cách tìm à! May quá… Ơ?|探[さが]すようが|探[さが]しそうが', 'Không có bản đồ lẫn mốc đường, nên tôi chẳng có cách nào tìm được.', '「thể ます bỏ ます + ようがない」 = không có cách nào để… (muốn mà không thể).', '2234'],
@@ -168,11 +168,11 @@ Data.ep({
           ['me', 'バス停[てい]は……どっち？', 'Trạm xe buýt… ở hướng nào nhỉ?', 'puzzled'],
           ['suzume', 'あら、{name}じゃない。買[か]い物[もの]？', 'Ồ, {name} đấy à. Đi mua đồ hả?'],
         ],
-        want: ['バス停[てい]が見[み]つからなくて困[こま]っている。すずめさんに助[たす]けてほしい。', 'Không tìm thấy trạm xe buýt, muốn nhờ chị chim sẻ giúp.'],
+        want: ['バス停[てい]が見[み]つからなくて困[こま]っている。すずめさんに助[たす]けてほしい。', 'Không tìm thấy trạm xe buýt, muốn nhờ chị Sẻ giúp.'],
         set: {
           N5: ['〜たいです', 'バスに|乗[の]りたい|です', '乗[の]る', 'Em muốn đi xe buýt.', 'Dùng 「に」 với 乗る: バスに乗る = lên xe buýt. 「thể ます bỏ ます + たいです」 = muốn…'],
           N4: ['〜を教[おし]えてください', 'バス停[てい]までの|道[みち]を|教[おし]えて|ください', 'あげます', 'Chị chỉ cho em đường đến trạm xe buýt với ạ.', '「てください」 = xin hãy làm cho tôi. 「てあげます」 = tôi làm cho người khác.'],
-          N3a: ['〜たいんですが', 'バスに|乗[の]りたいんですが、|どこで|待[ま]てば|いいでしょうか', '乗[の]りたいのに、|待[ま]つと', 'Em muốn đi xe buýt, nên đợi ở đâu ạ?', ''],
+          N3a: ['〜たいんですが', 'バスに|乗[の]りたいんですが、|どこで|待[ま]てば|いいでしょうか', '乗[の]りたいのに、|待[ま]つのに', 'Em muốn đi xe buýt, nên đợi ở đâu ạ?', ''],
           N3b: ['〜ないうちに', '雨[あめ]が|降[ふ]らない|うちに、|バスに|乗[の]りたいんですが……', '降[ふ]る|あいだは、', 'Em muốn lên xe buýt trước khi trời mưa…', '', '1244'],
           N2a: ['〜たところ', '言[い]われた|とおりに|来[き]た|ところ、|バス停[てい]が|ありませんでした', 'からには、|ものなら、', 'Em đi đúng như người ta chỉ, nhưng lại không thấy trạm xe buýt đâu.', '', '12355'],
           N2b: ['〜ようがない', '時間[じかん]も|場所[ばしょ]も|知[し]らないので、|乗[の]りようが|ないんです', '乗[の]るようが|あるんです|乗[の]りそうが', 'Em không biết cả giờ lẫn chỗ, nên chẳng có cách nào lên xe được.', '', '2234'],
