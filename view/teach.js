@@ -27,7 +27,7 @@
       const stem = h('div.stem', { 'aria-label': '並べた言葉', role: 'group' }), pond = h('div.pond', { 'aria-label': '言葉のカード', role: 'group' });
       const foot = h('div.foot'), say = h('div.react', { 'aria-live': 'polite' });
       const mean = V.viToggle(want[1] ? `${want[1]}\n→ ${s.vi}` : s.vi, { onshow: () => { if (!over && !tries) hinted = true; } });
-      const ask = h('div.want', h('p', ja(want[0])), mean.button, mean.body);
+      const ask = h('div.want', h('p', { tabindex: '-1' }, ja(want[0])), mean.button, mean.body);
 
       const leaf = (c, i, onclick) => h(`button.leaf${c.wilt ? '.wilt' : ''}`, { onclick, disabled: c.wilt, style: `--tilt:${((i * 37) % 7) - 3}deg;--wait:${(i * 0.37) % 2}s` }, ja(c.t));
       function draw(focus) {
@@ -41,6 +41,12 @@
       function react([jaText, viText], extra) {
         say.replaceChildren(h('p.said', ja(jaText)), h('p.why', vi(viText)), ...(extra || []));
         V.play.parentNode.classList.add('tight'); // 解説のぶん、絵を小さくしてカードを見えるようにする
+        setTimeout(reveal, 380); // 絵が縮みおわってから測る
+      }
+      // 背の低い画面で解説が隠れたら、解説の全部と、葉の頭が見える所まで送る
+      function reveal() {
+        const top = V.play.getBoundingClientRect().top, r = say.getBoundingClientRect(), hidden = r.bottom + 56 - foot.getBoundingClientRect().top;
+        if (hidden > 0) V.play.scrollBy({ top: Math.min(hidden, r.top - top), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
       function check() {
         const out = R.judge(s, line.map((c) => c.t));
@@ -90,6 +96,7 @@
       draw();
       V.play.replaceChildren(panel);
       V.play.scrollTop = 0;
+      ask.firstChild.focus({ preventScroll: true }); // キーボードと読み上げソフトが、問題文から始められるように
     });
   }
   V.board = board;

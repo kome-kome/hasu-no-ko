@@ -9,7 +9,8 @@
     rev: REV, name, lv: R.LEVEL.start, recent: [], done: 0, at: null, words: {}, morning: '',
     opts: { ruby: true, voice: true, sfx: true },
   });
-  const cleanName = (s) => [...String(s).replace(/[\u0000-\u001f{}[\]<>]/g, '').trim()].slice(0, NAME_MAX).join('');
+  // 読むときにもう一度かけて確かめるので、2回かけても変わらない形にする (切った後ろの空白も取る)
+  const cleanName = (s) => [...String(s).normalize('NFC').replace(/[\u0000-\u001f{}[\]<>]/g, '').trim()].slice(0, NAME_MAX).join('').trim();
 
   const isInt = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
   const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);

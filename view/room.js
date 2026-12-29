@@ -10,7 +10,7 @@
     const title = h('h1.title', h('span', 'はすの子と'), h('span', 'ことば'));
     const body = h('div.play');
     const naming = () => {
-      const input = h('input', { type: 'text', id: 'name', maxlength: 16, autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done' });
+      const input = h('input', { type: 'text', id: 'name', maxlength: R.NAME_MAX, autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done' });
       const error = h('p.error', { id: 'name-error', 'aria-live': 'polite' });
       input.setAttribute('aria-describedby', 'name-error');
       const form = h('form.talk', { onsubmit: (e) => {
@@ -24,7 +24,7 @@
         V.go('scene');
       } },
       h('p.words', ja('この子[こ]に、名前[なまえ]を付[つ]けてください。')), h('p', vi('Hãy đặt tên cho bé sen này.')),
-      h('label', { for: 'name' }, ja('名前[なまえ]')), input, error,
+      h('label', { for: 'name' }, ja(`名前[なまえ] (${R.NAME_MAX}文字[もじ]まで)`), ' ', vi(`Tên (tối đa ${R.NAME_MAX} ký tự)`)), input, error,
       h('div.row', h('button.main', { type: 'submit' }, ja('はじめる'), icon('next'))),
       h('div.row', h('button.link', { type: 'button', onclick: () => V.transfer(true) }, ja('前[まえ]の記録[きろく]がある人[ひと]'))));
       body.replaceChildren(form);
@@ -41,7 +41,7 @@
     const save = V.save, due = R.dueToday(save, V.today()).length, doneAll = save.done >= D.eps.length;
     const st = V.stage({ bg: 'room', who: '', mood: 'calm' });
     const known = Object.keys(save.words).filter((id) => D.byId[id]);
-    const bubble = h('p.bubble', { 'aria-live': 'polite' }, ja(due ? 'おはよう。きのうの言[い]い方[かた]、ちょっと忘[わす]れちゃった……。' : known.length ? 'さわると、おぼえた言葉[ことば]を話[はな]すよ。' : 'はじめまして……。'));
+    const bubble = h('p.bubble', { 'aria-live': 'polite' }, ja(due ? 'おはよう。教[おし]えてもらった言[い]い方[かた]、ちょっと忘[わす]れちゃった……。' : known.length ? 'さわると、おぼえた言葉[ことば]を話[はな]すよ。' : 'はじめまして……。'));
     let last = '';
     const chat = h('button.poke', { 'aria-label': `${save.name}に話しかける`, onclick: () => {
       if (!known.length) return;

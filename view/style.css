@@ -35,6 +35,7 @@ svg { display: block; }
 [hidden] { display: none !important; }
 ::selection { background: var(--gold); color: var(--ink); }
 :focus-visible { outline: 3px solid var(--flower); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
 a { color: var(--flower); text-underline-offset: .25em; }
 
 /* 押すところ */
@@ -94,8 +95,9 @@ button:disabled { cursor: default; }
 .talk .name { font-weight: 700; color: var(--flower); font-size: 15px; }
 .words { font-size: 20px; line-height: 1.95; }
 .told .words { color: var(--ink-soft); }
-.vi-body { white-space: pre-line; background: #e9f4ef; border-radius: 12px; padding: 10px 14px; font-size: 16px; }
+.vi-body { scroll-margin: 12px 0 104px; white-space: pre-line; background: #e9f4ef; border-radius: 12px; padding: 10px 14px; font-size: 16px; }
 .talk > .row { margin-top: 8px; }
+.scene .talk:not(.end) > .row:last-child { position: sticky; bottom: 0; background: var(--paper); padding: 8px 0; }
 .talk > .row > .main { margin-left: auto; }
 
 /* カードを並べる */
@@ -128,7 +130,7 @@ button:disabled { cursor: default; }
 .foot .main { flex: 1; min-height: 54px; }
 
 /* 通じたとき */
-.over { padding: 18px 20px 24px; gap: 14px; }
+.over { padding: 18px 20px 0; gap: 14px; background: var(--paper); }
 .over.good { background: var(--gold-pale); min-height: 100%; }
 .verdict { font-size: 26px; font-weight: 700; line-height: 1.6; }
 .shown .verdict { font-size: 20px; }
@@ -137,7 +139,7 @@ button:disabled { cursor: default; }
 .word.lit { background: var(--gold); }
 .good .quiet, .good .vi-button:not([aria-expanded="true"]) { background: #fff; }
 .good .quiet.on { background: var(--gold); }
-.over > .row:last-child { margin-top: auto; justify-content: flex-end; }
+.over > .row:last-child { position: sticky; bottom: 0; background: inherit; padding: 8px 0 24px; margin-top: auto; justify-content: flex-end; }
 
 /* 部屋 */
 .room .guest { display: none; }
@@ -158,7 +160,7 @@ button:disabled { cursor: default; }
 .ep > .ic { color: var(--flower); }
 
 /* はじめ */
-.start { min-height: 100dvh; max-width: 560px; margin: 0 auto; display: grid; grid-template-rows: minmax(270px, 46dvh) 1fr; }
+.start { min-height: 100dvh; max-width: 560px; margin: 0 auto; display: grid; grid-template-rows: minmax(220px, 40dvh) 1fr; }
 .cover { position: relative; overflow: hidden; }
 .cover .back, .cover .back svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .title { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 18px); text-align: center; font-size: clamp(30px, 9vw, 42px); line-height: 1.25; letter-spacing: .04em; color: var(--ink); }

@@ -21,7 +21,7 @@
   // ふりがな付きの日本語
   function ja(src) {
     const f = h('span.ja', { lang: 'ja' });
-    for (const p of R.parse(src, V.name())) f.append(p.r ? h('ruby', p.t, h('rt', p.r)) : p.t);
+    for (const p of R.parse(src, V.name().replace(/ /g, '\u00a0'))) f.append(p.r ? h('ruby', p.t, h('rt', p.r)) : p.t);
     return f;
   }
   // できあがった文。行がカードの切れ目でだけ変わるように、カードごとに包む
@@ -36,7 +36,9 @@
     const button = h('button.vi-button', { lang: 'vi', 'aria-expanded': 'false', onclick: () => {
       body.hidden = !body.hidden;
       button.setAttribute('aria-expanded', String(!body.hidden));
-      if (!body.hidden && onshow) onshow();
+      if (body.hidden) return;
+      body.scrollIntoView({ block: 'nearest' }); // 下に隠れて、何も起きないように見えるのを防ぐ
+      if (onshow) onshow();
     } }, label);
     return { button, body };
   }

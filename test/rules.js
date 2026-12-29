@@ -77,6 +77,10 @@
     }
   });
   test('保存: 名前は、印になる文字を取って8文字まで', () => { eq([R.cleanName(' ハナ '), R.cleanName('<b>{name}[a]'), R.cleanName('あいうえおかきくけこ'), R.cleanName('   ')], ['ハナ', 'bnamea', 'あいうえおかきく', '']); });
+  test('保存: どんな名前を付けても、読み直せる', () => {
+    const names = ['Hoa Sen Nhỏ', 'Bé Hương Sen', 'Nguyễn Ánh', 'Nguye\u0302\u0303n', 'は な こ さ ん ', '🌸🌸🌸🌸 🌸🌸🌸🌸', 'a{b c d}e f g h', '　ハナ　'];
+    none(names.filter((n) => { const st = fakeStorage(); R.storeSave(st, R.newSave(R.cleanName(n))); return R.loadSave(st, 0).status !== 'ok'; }), '読み直せない');
+  });
   test('引き継ぎコード: 出して読むと、同じ記録に戻る。空白や改行が混ざってもよい', () => {
     const s = used(); s.name = 'Hương🌸'; const code = R.toCode(s); eq(R.fromCode(code), s); eq(R.fromCode(` ${code.slice(0, 40)}\n${code.slice(40)} `), s); ok(/^[\w-]+$/.test(code), 'コピーしやすい文字だけ');
   });
