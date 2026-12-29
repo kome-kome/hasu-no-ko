@@ -23,5 +23,5 @@
     synth.speak(u);
     return true;
   }
-  V.voice = { say, stop: () => synth && synth.cancel(), ready: () => { pickVoice(); return !!voice; }, set: (v) => { on = v; if (!v && synth) synth.cancel(); } };
+  V.voice = { say, stop: () => synth && synth.cancel(), has: () => { pickVoice(); return !!voice; }, ready: () => { pickVoice(); return on && !!voice; }, set: (v) => { on = v; if (!v && synth) synth.cancel(); } };
 })(window);

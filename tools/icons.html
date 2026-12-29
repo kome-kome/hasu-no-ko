@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>アイコンを書き出す</title>
+<style>body{font:15px/1.8 sans-serif;margin:24px}canvas{display:block;margin:8px 0;width:180px}</style>
+</head>
+<body>
+<p>蓮の子の絵から、icons/ の PNG を作ります。画像の下のリンクを押すと保存できます。</p>
+<script src="../view/hasu.js"></script>
+<script>
+// 丸く切りぬかれても欠けないように、まん中の8割に収める
+const art = View.hasu({ stage: 1, mood: 'happy' }).replace('<svg ', '<svg x="44" y="34" width="424" height="432" ');
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#CFE7DF"/><ellipse cx="256" cy="440" rx="330" ry="120" fill="#9FD0C7"/><path d="M40 392Q80 380 120 392M392 436Q432 424 472 436" fill="none" stroke="#CFE7DF" stroke-width="8" stroke-linecap="round"/>${art}</svg>`;
+window.icons = Promise.all([180, 192, 512].map(async (size) => {
+  const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(svg); await img.decode();
+  const c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').drawImage(img, 0, 0, size, size);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png')), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = a.textContent = `icon-${size}.png`; document.body.append(c, a);
+  return { name: a.download, blob };
+}));
+</script>
+</body>
+</html>

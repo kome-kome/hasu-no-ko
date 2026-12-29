@@ -30,7 +30,7 @@
     const code = h('textarea.code', { readonly: true, rows: 4, 'aria-label': '引き継ぎコード' }, R.toCode(V.save)), told = h('p.told', { 'aria-live': 'polite' });
     page('設定[せってい]',
       h('section', toggle('ruby', 'ふりがな', 'Hiện cách đọc chữ Hán'),
-        V.voice.ready() ? toggle('voice', '声[こえ]', 'Đọc thành tiếng', (on) => on && V.voice.say('こんにちは。')) : h('p.note', ja('この端末[たんまつ]には、日本語[にほんご]の声[こえ]がありません。'), vi(' Thiết bị này không có giọng đọc tiếng Nhật. Hãy thử mở bằng Safari hoặc Chrome.')),
+        V.voice.has() ? toggle('voice', '声[こえ]', 'Đọc thành tiếng', (on) => on && V.voice.say('こんにちは。')) : h('p.note', ja('この端末[たんまつ]には、日本語[にほんご]の声[こえ]がありません。'), vi(' Thiết bị này không có giọng đọc tiếng Nhật. Hãy thử mở bằng Safari hoặc Chrome.')),
         toggle('sfx', '効果音[こうかおん]', 'Âm thanh hiệu ứng', (on) => on && V.sound.play('pick'))),
       !V.install.added() && h('section', h('h2', ja('ホーム画面[がめん]に追加[ついか]')), h('p', vi('Mở nhanh như ứng dụng, chơi được cả khi không có mạng.')), V.install.guide(), V.install.quick()),
       h('section', h('h2', ja('引[ひ]き継[つ]ぎコード')), h('p', ja('このコードをほかの端末[たんまつ]やホーム画面[がめん]のアプリに貼[は]ると、つづきから遊[あそ]べます。')), h('p', vi('Dán mã này vào máy khác hoặc ứng dụng trên màn hình chính để chơi tiếp.')), code,

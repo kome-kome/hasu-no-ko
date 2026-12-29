@@ -15,7 +15,7 @@
       else el.setAttribute(k, v === true ? '' : v);
     }
     if (tag === 'button' && !el.hasAttribute('type')) el.type = 'button';
-    for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid);
+    for (const kid of kids.flat(Infinity)) if (kid !== null && kid !== undefined && kid !== false) el.append(kid);
     return el;
   }
   // ふりがな付きの日本語

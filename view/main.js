@@ -38,5 +38,5 @@
   if (storage.temporary) V.toast('このブラウザでは、記録[きろく]が残[のこ]りません。', 'Trình duyệt này không lưu được dữ liệu.');
 
   // 圏外でも開けるようにする。作っている間は古いファイルが残らないよう、localhost では ?app のときだけ
-  if ('serviceWorker' in navigator && (!local || query.has('app'))) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && (!local || query.has('app'))) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
 })(window);
