@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (q) => document.querySelector(q), R = root.Rules;
-  const text = (el) => { const c = el.cloneNode(true); c.querySelectorAll('rt').forEach((r) => r.remove()); return c.textContent; };
+  const text = (el) => { const c = el.cloneNode(true); c.querySelectorAll('rt').forEach((r) => r.remove()); return c.textContent.replace(/\u00a0/g, ' '); };
   const now = () => (root.View.save.at ? R.questionAt(root.View.save) : root.Data.byId[Drive.id]), plain = (t) => R.plain(t, root.View.name());
   const pick = (t) => { const b = [...document.querySelectorAll('.pond button.leaf:not(:disabled)')].find((x) => text(x) === plain(t)); if (!b) throw new Error(`カードが無い: ${plain(t)}`); b.click(); };
   const clear = () => { let b; while ((b = $('.stem button.leaf'))) b.click(); };

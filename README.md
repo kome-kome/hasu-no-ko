@@ -29,7 +29,7 @@ Bản dịch tiếng Việt đang được kiểm tra. Nếu thấy câu nào l�
 ビルドも外部の部品もありません。Python があれば動きます。
 
 ```
-python tools/serve.py
+python tools/serve.py 8770
 ```
 
 - 遊ぶ: http://localhost:8770/index.html （`?day=2027-01-01` を付けると、その日として開く）

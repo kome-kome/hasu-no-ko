@@ -1,8 +1,11 @@
 // 圏外でも開けるようにする。全部のファイルを端末に取りこみ、そこから開く。
-// 新しい版は裏で取りこみ、開いている画面が全部閉じてから入れかわる (遊んでいる途中では変わらない)。
+// 新しい版は裏で取りこみ、次に開いたときに入れかわる (遊んでいる途中では変わらない)。
+// 入れかわりをブラウザ任せにすると、いつ起きるか決まらず、1つの画面に新旧のファイルが混ざることがある。
+// そこで、取りこみ終えた版を書き置きし、画面を開くたびにそれを読んで、その画面で使う版を1つに決める。
 importScripts('./version.js');
 const PREFIX = 'hasu-no-ko-'; // 同じドメインの別のページと混ざらないように
 const CACHE = PREFIX + self.HASU_VERSION;
+const NOTE = PREFIX + 'now'; // 書き置き: いま使う版の名前
 const FILES = [
   './',
   './index.html',
@@ -39,15 +42,38 @@ const FILES = [
   './view/review.js',
 ];
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
-});
-self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
-});
+const newest = async () => { const r = await (await caches.open(NOTE)).match('now'); return r ? r.text() : CACHE; };
+
+// サーバーが付ける「しばらく使い回してよい」という印を外してしまう。
+// 残すと、画面が前のファイルを覚えていて sw.js に聞きに来ず、新旧が混ざる。
+async function take(cache, file) {
+  const r = await fetch(file, { cache: 'reload' });
+  if (!r.ok) throw new Error(`${file} (${r.status})`);
+  const headers = new Headers(r.headers);
+  headers.set('Cache-Control', 'no-cache');
+  headers.delete('Content-Encoding'); headers.delete('Content-Length'); // 中身は、もう圧縮がとけている
+  await cache.put(file, new Response(await r.blob(), { headers }));
+}
+
+self.addEventListener('install', (e) => e.waitUntil((async () => {
+  const cache = await caches.open(CACHE);
+  await Promise.all(FILES.map((f) => take(cache, f)));
+  await (await caches.open(NOTE)).put('now', new Response(CACHE)); // 全部そろってから書く
+})()));
+
+// 前の版の画面が全部閉じた後に来る。もう使わない版を捨てる
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  const keep = [NOTE, await newest()];
+  await Promise.all((await caches.keys()).filter((k) => k.startsWith(PREFIX) && !keep.includes(k)).map((k) => caches.delete(k)));
+  await self.clients.claim();
+})()));
+
+const using = new Map(); // 開いている画面ごとの、使う版
+async function answer(e) {
+  const opening = e.request.mode === 'navigate', name = (!opening && using.get(e.clientId)) || await newest();
+  if (opening) using.set(e.resultingClientId, name);
+  return (await (await caches.open(name)).match(e.request, { ignoreSearch: true })) || fetch(e.request);
+}
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return;
-  e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true })).then((hit) => hit || fetch(e.request)));
+  if (e.request.method === 'GET' && e.request.url.startsWith(self.registration.scope)) e.respondWith(answer(e));
 });
