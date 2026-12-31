@@ -1,0 +1,42 @@
+# main に入ったら、テストに通ったときだけ公開する。
+# GitHub の Settings → Pages の Source が「GitHub Actions」になっていること。「Deploy from a branch」に戻すと、テストに落ちても公開される。
+name: テストして公開
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: テスト
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # 番号の上げ忘れを見るのに、履歴が全部いる
+      - run: python3 tools/check.py
+  publish:
+    name: 公開
+    needs: test # 落ちたら、ここへは進まない
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v5

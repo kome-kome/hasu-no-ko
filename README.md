@@ -34,7 +34,7 @@ python tools/serve.py 8770
 ```
 
 - 遊ぶ: http://localhost:8770/index.html （`?day=2027-01-01` を付けると、その日として開く）
-- テスト: http://localhost:8770/test.html
+- テスト: http://localhost:8770/test.html （`python tools/check.py` なら、公開してよいかを1回で確かめられる。Edge か Chrome が要る）
 - 全文と訳の一覧: http://localhost:8770/review.html
 - 圏外で開くしくみは、localhost では `?app` を付けたときだけ動く
 
@@ -45,7 +45,9 @@ python tools/serve.py 8770
 | `view/` | 画面、絵、声、音 |
 | `test/` | テスト |
 
-**公開するときは `version.js` の番号を上げます。** 上げないと、ホーム画面に追加した人に新しい内容が届きません。ファイルを足したら `sw.js` の一覧にも書きます（忘れるとテストが落ちます）。
+`main` に push すると、GitHub が `tools/check.py` を走らせ、通ったときだけ公開します。落ちたときは、前の版が公開されたままです。
+
+**公開するときは `version.js` の番号を上げます。** 上げないと、ホーム画面に追加した人に新しい内容が届きません。ファイルを足したら `sw.js` の一覧にも書きます。どちらも、忘れると公開が止まります。
 
 訳の間違いを受け取るフォームは、`view/report.js` の `FORM` に書きます。Google フォームの「事前入力したリンク」を、番号の欄に `NO`、今の訳の欄に `NOW` と入れて取ったものです。
 
