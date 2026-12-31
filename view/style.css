@@ -168,6 +168,7 @@ button:disabled { cursor: default; }
 .hello { position: absolute; bottom: 3%; left: 50%; height: 60%; aspect-ratio: 200 / 204; transform: translateX(-50%); }
 .hello svg { height: 100%; width: 100%; overflow: visible; }
 label { font-weight: 700; font-size: 15px; }
+.report { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; font-size: 14px; color: var(--ink-soft); }
 input[type="text"], .code { width: 100%; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--water-3); border-radius: 12px; padding: 10px 14px; caret-color: var(--flower); }
 input[type="text"] { font-size: 20px; }
 .code { font: 14px/1.5 ui-monospace, Consolas, monospace; word-break: break-all; resize: vertical; }

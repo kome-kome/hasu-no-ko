@@ -8,7 +8,7 @@
   function wordRow(s) {
     const m = V.viToggle(s.vi), why = V.viToggle(s.tip, { label: 'Giải thích' });
     return h('li.word-row', h('p.line', V.whole(s)),
-      h('div.row.tools', V.voice.ready() && h('button.quiet.small', { onclick: () => V.voice.say(R.plain(R.join(s.cards), V.name())), 'aria-label': '聞く' }, icon('sound')), m.button, why.button), m.body, why.body);
+      h('div.row.tools', V.voice.ready() && h('button.quiet.small', { onclick: () => V.voice.say(R.plain(R.join(s.cards), V.name())), 'aria-label': '聞く' }, icon('sound')), m.button, why.button, V.report(s.id, R.join(s.cards), s.vi, `※ ${s.tip}`)), m.body, why.body);
   }
   const page = (title, ...body) => V.show(h('main.page', h('header.bar', V.iconButton('back', '部屋へもどる', () => { V.voice.stop(); V.go('room'); }), h('h1.where', ja(title))), h('div.sheet-body', body)));
 
@@ -40,7 +40,7 @@
         h('div.row', h('button.main', { onclick: async () => {
           try { await navigator.clipboard.writeText(code.value); told.replaceChildren(ja('コピーしました。'), vi('Đã sao chép.')); } catch (e) { code.focus(); code.select(); told.replaceChildren(ja('コードを長[なが]くおして、コピーしてください。'), vi('Hãy nhấn giữ để sao chép mã.')); }
         } }, ja('コピーする')), h('button.quiet', { onclick: () => V.transfer(false) }, ja('コードを読[よ]みこむ'))), told),
-      h('section.about', h('p', ja('ベトナム語[ご]の訳[やく]は、確認中[かくにんちゅう]です。')), h('p', vi('Bản dịch tiếng Việt đang được kiểm tra. Nếu thấy chỗ nào lạ, hãy cho biết số câu.')),
+      h('section.about', h('p', ja('ベトナム語[ご]の訳[やく]は、確認中[かくにんちゅう]です。')), h('p', vi('Bản dịch tiếng Việt đang được kiểm tra. Nếu thấy chỗ nào lạ, hãy nhấn “Báo lỗi dịch” ở câu đó, trong ことば帳 hoặc trong danh sách tất cả các câu.')),
         h('p', h('a', { href: './review.html' }, ja('すべての文[ぶん]を見[み]る'))), h('p', ja('記録[きろく]は、この端末[たんまつ]の中[なか]だけに残[のこ]ります。')), h('p.version', `ver. ${V.VERSION}`)));
   }
 

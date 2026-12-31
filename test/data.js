@@ -26,5 +26,15 @@
   });
   test('データ: 訳と解説は、文字化けや書きかけが無い', () => { none([...all.flatMap((s) => [[s.id, s.vi], [s.id, s.tip]]), ...lines.map((l) => [l.ja, l.vi])].filter(([, v]) => /undefined|TODO|\uFFFD|\s{2,}/.test(v)).map(([id]) => id), 'おかしな文字'); });
   test('データ: 同じ文が2度出ない', () => { const seen = new Map(); none(all.filter((s) => { const t = R.plain(s.cards.join('')), had = seen.has(t); seen.set(t, s.id); return had; }).map((s) => s.id), '同じ文'); });
+  test('知らせる: フォームに、番号と今の訳が入る。付けた名前は入らない', () => {
+    const V = root.View, form = V.FORM, name = V.name; V.name = () => 'ハナコ';
+    try {
+      V.FORM = 'https://docs.google.com/forms/d/e/x/viewform?usp=pp_url&entry.1=NO&entry.2=NOW';
+      const urls = all.map((s) => V.reportUrl(s.id, R.join(s.cards), s.vi, `※ ${s.tip}`)), one = new URL(urls[all.findIndex((s) => s.id === '1-1-N3a-A')]).searchParams;
+      eq([one.get('usp'), one.get('entry.1')], ['pp_url', '1-1-N3a-A']); eq(one.get('entry.2').split('\n').slice(0, 2), ['きのう引っ越してきたばかりの{name}です。', 'Cháu là {name}, vừa mới chuyển đến hôm qua ạ.']);
+      none(urls.filter((u) => decodeURIComponent(u).includes('ハナコ')), '名前が入る'); none(urls.filter((u) => u.length > 6000).map((u) => u.length), '長すぎる');
+    } finally { V.FORM = form; V.name = name; }
+  });
+  test('知らせる: 公開する前に、フォームの URL が書いてある', () => { ok(/^https:\/\/docs\.google\.com\/forms\/(u\/\d+\/)?d\/e\/[\w-]+\/viewform\?/.test(root.View.FORM), 'view/report.js の FORM に、事前入力したリンクがありません'); const v = [...new URL(root.View.FORM).searchParams.values()]; ok(v.includes('NO') && v.includes('NOW'), 'NO と NOW の欄がありません'); });
   ok(true, '');
 })(window);

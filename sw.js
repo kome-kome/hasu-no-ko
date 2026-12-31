@@ -33,6 +33,7 @@ const FILES = [
   './view/voice.js',
   './view/sound.js',
   './view/ui.js',
+  './view/report.js',
   './view/install.js',
   './view/teach.js',
   './view/scene.js',

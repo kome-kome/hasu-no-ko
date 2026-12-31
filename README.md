@@ -10,6 +10,7 @@
 - 次の日に開くと、前に教えた文を思い出す「朝のひとこと」があります。3文ずつで、続けることもできます
 - ホーム画面に追加すると、アプリのように開けて、圏外でも遊べます
 - 記録は端末の中だけに残ります。名前も記録も、外へ送りません
+- 訳がおかしいときは、ことば帳か[全文の一覧](https://kome-kome.github.io/hasu-no-ko/review.html)で「Báo lỗi dịch」を押すと、文の番号と今の訳が入った Google フォームが開きます（付けた名前は入りません）
 
 ## Tiếng Việt
 
@@ -22,7 +23,7 @@ Bé Sen là trò chơi ghép câu tiếng Nhật dành cho người Việt đang
 - Thêm vào màn hình chính để mở nhanh như ứng dụng và chơi được cả khi không có mạng
 - Dữ liệu chỉ được lưu trong máy của bạn, không gửi đi đâu cả
 
-Bản dịch tiếng Việt đang được kiểm tra. Nếu thấy câu nào lạ, hãy xem số của câu trong [danh sách tất cả các câu](https://kome-kome.github.io/hasu-no-ko/review.html) và cho biết cách sửa.
+Bản dịch tiếng Việt đang được kiểm tra. Nếu thấy câu nào lạ, hãy nhấn “Báo lỗi dịch” ở câu đó, trong ことば帳 hoặc trong [danh sách tất cả các câu](https://kome-kome.github.io/hasu-no-ko/review.html). Một biểu mẫu Google sẽ mở ra với số câu và bản dịch hiện tại (không có tên bạn đã đặt).
 
 ## 作る人へ
 
@@ -45,6 +46,8 @@ python tools/serve.py 8770
 | `test/` | テスト |
 
 **公開するときは `version.js` の番号を上げます。** 上げないと、ホーム画面に追加した人に新しい内容が届きません。ファイルを足したら `sw.js` の一覧にも書きます（忘れるとテストが落ちます）。
+
+訳の間違いを受け取るフォームは、`view/report.js` の `FORM` に書きます。Google フォームの「事前入力したリンク」を、番号の欄に `NO`、今の訳の欄に `NOW` と入れて取ったものです。
 
 ### 文の書き方
 
