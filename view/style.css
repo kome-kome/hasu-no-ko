@@ -119,11 +119,14 @@ button:disabled { cursor: default; }
 .stem .leaf { animation: land .35s var(--ease); }
 .gap { visibility: hidden; border: 2px solid transparent; }
 .wilt { background: #d9d6bd; border-color: #a39f7d; color: #5d5a42; text-decoration: line-through; animation: none !important; box-shadow: none !important; }
+.move { background: var(--petal); border-color: var(--flower); border-style: dashed; color: var(--ink); }
+.leaf.move:hover { background: #fde4ec; }
+.leaf.move rt { color: var(--ink-soft); }
 @keyframes float { 50% { transform: translateY(-3px); } }
 @keyframes land { from { transform: translateY(16px); opacity: .5; } }
 .react { padding: 0 20px; display: grid; gap: 6px; }
 .react:empty { display: none; }
-.said { font-size: 18px; font-weight: 700; margin-top: 6px; }
+.said { font-size: 18px; font-weight: 700; margin-top: 6px; white-space: pre-line; }
 .why { font-size: 15.5px; color: var(--ink-soft); }
 /* 解説が長くても、押すところはいつも見えるようにする */
 .foot { position: sticky; bottom: 0; background: var(--water-2); padding: 6px 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; }
@@ -137,6 +140,9 @@ button:disabled { cursor: default; }
 .whole { font-size: 21px; line-height: 2; }
 .word { display: inline-block; border-radius: 8px; transition: background .15s; }
 .word.lit { background: var(--gold); }
+.mine { font-size: 16px; line-height: 2; color: var(--ink-soft); }
+.mine > span:first-child { display: block; font-size: 14px; line-height: 1.5; }
+.mine .move { border-width: 0 0 2px; border-radius: 6px 6px 0 0; line-height: 1.7; padding: 0 3px; margin: 0 1px; }
 .good .quiet, .good .vi-button:not([aria-expanded="true"]) { background: #fff; }
 .good .quiet.on { background: var(--gold); }
 .over > .row:last-child { position: sticky; bottom: 0; background: inherit; padding: 8px 0 24px; margin-top: auto; justify-content: flex-end; }

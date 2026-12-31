@@ -17,6 +17,25 @@
     eq(say('病院に 明日 行くので 休みます'), 'order', 'かかり受けが交差する'); eq(say('行くので 病院に 明日 休みます'), 'order');
     eq(say('明日 休みます 病院に 行くので'), 'end'); eq(say('明日 休みます'), 'short');
   });
+  test('正誤: 順番がちがうときは、動かすカードの場所を返す', () => {
+    const s = make(['明日', '病院に', '行くので', '休みます'], '323'), move = (t) => R.judge(s, t.split(' ')).move;
+    eq(move('病院に 明日 行くので 休みます'), [1], '明日'); eq(move('明日 休みます 病院に 行くので'), [1], '文の終わり'); eq(move('明日 病院に 休みます 行くので'), [2], 'となりなら、文の終わりの方');
+    eq(move('休みます 行くので 病院に 明日'), [0, 2], '2枚'); eq(move('明日 病院に 行くので 休みます'), undefined, '通じるとき');
+  });
+  test('正誤: どの文のどんな並びでも、印の付いたカードだけを動かせば通じる。1枚ずらしただけなら、印も1枚', () => {
+    const seen = new Set(), bad = [];
+    for (const s of Object.values(D.byId)) {
+      const n = s.cards.length, rights = R.allOrders(s), key = n + JSON.stringify(rights); if (seen.has(key)) continue; seen.add(key); // 形が同じ文は、1回でよい
+      const all = R.allOrders({ cards: s.cards, heads: [Array(n - 1).fill(n - 1)] }).flatMap((o) => o.map((_, i) => [...o.slice(i), ...o.slice(0, i)]));
+      const slid = new Set(rights.flatMap((o) => o.flatMap((c, i) => o.map((_, j) => { const r = o.filter((x) => x !== c); r.splice(j, 0, c); return r.join(''); }))));
+      for (const o of all) {
+        const { kind, move } = R.judge(s, o.map((i) => s.cards[i])); if (kind === 'ok') continue;
+        const stay = o.filter((_, i) => !move.includes(i)).join('');
+        if (!move.length || !rights.some((r) => r.filter((c) => stay.includes(c)).join('') === stay) || (move.length === 1) !== slid.has(o.join(''))) bad.push(`${s.id} ${o.join('')}`);
+      }
+    }
+    none(bad, '印');
+  });
   test('正誤: かかり方を書かない文は、並びが1通り', () => { const s = make(['a', 'b', 'c', 'd']); eq(R.allOrders(s), [[0, 1, 2, 3]]); });
   test('正誤: かかり方が何通りかある文は、どれでも通じる', () => { const s = make(['a', 'b', 'c', 'd'], '233/133'); eq(R.allOrders(s).map((o) => o.map((i) => 'abcd'[i]).join('')), ['abcd', 'acbd', 'bacd', 'cabd']); });
   test('正誤: ちがう言葉があれば、その言葉と勘違いを返す', () => {

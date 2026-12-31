@@ -25,13 +25,31 @@
   }
 
   // picked: 並べたカードの文字。kind は 'ok' / 'decoy' (ちがう言葉) / 'short' (足りない) / 'end' (終わりがちがう) / 'order'
+  // 'end' と 'order' には、動かすカードが前から何番目か (move) が付く
   function judge(s, picked) {
     const wrong = picked.find((t) => !s.cards.includes(t));
     if (wrong !== undefined) return { kind: 'decoy', card: wrong, slip: (s.decoys.find((d) => d.t === wrong) || {}).slip || null };
     if (picked.length < s.cards.length) return { kind: 'short' };
     const order = picked.map((t) => s.cards.indexOf(t));
     if (s.heads.some((h) => flows(order, h))) return { kind: 'ok' };
-    return { kind: order[order.length - 1] === s.cards.length - 1 ? 'order' : 'end' };
+    return { kind: order[order.length - 1] === s.cards.length - 1 ? 'order' : 'end', move: toMove(s, order) };
+  }
+
+  // いちばん少ない枚数を動かして、通じる並びにするとき、動かすカードはどれか。
+  // となり同士の入れかえのように、どれを動かしてもよいときは、文の終わりのカード、前に書いてあるカードの順に選ぶ
+  function toMove(s, order) {
+    const at = order.map((_, i) => i), end = order.length - 1;
+    let best = null;
+    for (const right of allOrders(s)) {
+      const rank = order.map((card) => right.indexOf(card));
+      for (let bits = 0; bits < 1 << order.length; bits++) { // 動かすカードの選び方を、全部ためす
+        const move = at.filter((i) => bits >> i & 1), stay = at.filter((i) => !(bits >> i & 1));
+        if (stay.some((i, k) => k && rank[stay[k - 1]] > rank[i])) continue;
+        const cards = move.map((i) => order[i]).sort(), key = [move.length, cards.includes(end) ? 0 : 1, ...cards].join('');
+        if (!best || key < best.key) best = { key, move };
+      }
+    }
+    return best.move;
   }
 
   // 通じる並びを全部出す (確かめるときに使う)
