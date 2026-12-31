@@ -28,8 +28,11 @@
   }
   function settings() {
     const code = h('textarea.code', { readonly: true, rows: 4, 'aria-label': '引き継ぎコード' }, R.toCode(V.save)), told = h('p.told', { 'aria-live': 'polite' });
+    const level = h('select', { id: 'opt-level', onchange: () => { R.setLevel(V.save, Number(level.value)); V.store(); } }, R.LEVELS.map((l, i) => h('option', { value: String(i), selected: i === V.save.lv }, l.name)));
     page('設定[せってい]',
-      h('section', toggle('ruby', 'ふりがな', 'Hiện cách đọc chữ Hán'),
+      h('section', { onchange: () => { code.value = R.toCode(V.save); } }, // 変えた設定を、下の引き継ぎコードにも入れる
+        h('div.option', h('label', { for: 'opt-level' }, ja('文[ぶん]の難[むずか]しさ'), h('small', vi('Độ khó của câu (thay đổi từ cảnh tiếp theo)'))), level),
+        toggle('ruby', 'ふりがな', 'Hiện cách đọc chữ Hán'),
         V.voice.has() ? toggle('voice', '声[こえ]', 'Đọc thành tiếng', (on) => on && V.voice.say('こんにちは。')) : h('p.note', ja('この端末[たんまつ]には、日本語[にほんご]の声[こえ]がありません。'), vi(' Thiết bị này không có giọng đọc tiếng Nhật. Hãy thử mở bằng Safari hoặc Chrome.')),
         toggle('sfx', '効果音[こうかおん]', 'Âm thanh hiệu ứng', (on) => on && V.sound.play('pick'))),
       !V.install.added() && h('section', h('h2', ja('ホーム画面[がめん]に追加[ついか]')), h('p', vi('Mở nhanh như ứng dụng, chơi được cả khi không có mạng.')), V.install.guide(), V.install.quick()),

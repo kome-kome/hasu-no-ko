@@ -5,9 +5,9 @@
 **遊ぶ**: https://kome-kome.github.io/hasu-no-ko/
 
 - 言葉のカードを並べて、その場に合う文を作ります。語順は、自然なら何通りでも正解です
-- N3 前半から始まり、正解率に合わせて N5 から N1 の7段で文が変わります
+- 始める難しさを自分で選べます。その後は、正解率に合わせて N5 から N1 の7段で文が変わります（設定でも変えられます）
 - 分からないときは「Tiếng Việt」を押すと、ベトナム語の意味と解説が出ます
-- 次の日に開くと、前に教えた文を思い出す「朝のひとこと」があります
+- 次の日に開くと、前に教えた文を思い出す「朝のひとこと」があります。3文ずつで、続けることもできます
 - ホーム画面に追加すると、アプリのように開けて、圏外でも遊べます
 - 記録は端末の中だけに残ります。名前も記録も、外へ送りません
 
@@ -17,7 +17,7 @@ Bé Sen là trò chơi ghép câu tiếng Nhật dành cho người Việt đang
 
 **Chơi**: https://kome-kome.github.io/hasu-no-ko/
 
-- Bắt đầu từ trình độ đầu N3. Câu sẽ dễ hơn hoặc khó hơn (N5 đến N1) tuỳ theo tỉ lệ trả lời đúng
+- Bạn tự chọn trình độ để bắt đầu. Sau đó câu sẽ dễ hơn hoặc khó hơn (N5 đến N1) tuỳ theo tỉ lệ trả lời đúng
 - Khi không hiểu, nhấn “Tiếng Việt” để xem nghĩa và giải thích
 - Thêm vào màn hình chính để mở nhanh như ứng dụng và chơi được cả khi không có mạng
 - Dữ liệu chỉ được lưu trong máy của bạn, không gửi đi đâu cả

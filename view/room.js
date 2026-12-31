@@ -4,7 +4,7 @@
   const V = root.View, R = root.Rules, D = root.Data;
   const { h, ja, vi, icon } = V;
 
-  // はじめて開いたとき: 追加の案内 → 名前
+  // はじめて開いたとき: 追加の案内 → 名前 → 段
   function start() {
     const child = h('div.hello', { svg: V.hasu({ mood: 'shy' }) });
     const title = h('h1.title', h('span', 'はすの子と'), h('span', 'ことば'));
@@ -17,17 +17,24 @@
         e.preventDefault();
         const name = R.cleanName(input.value);
         if (!name) { error.replaceChildren(ja('名前[なまえ]を入[い]れてね。 '), vi('Hãy nhập tên nhé.')); input.focus(); return; }
-        V.save = R.newSave(name);
-        R.startEp(V.save, 0);
-        V.store();
-        V.apply();
-        V.go('scene');
+        choosing(name);
       } },
       h('p.words', ja('この子[こ]に、名前[なまえ]を付[つ]けてください。')), h('p', vi('Hãy đặt tên cho bé sen này.')),
       h('label', { for: 'name' }, ja(`名前[なまえ] (${R.NAME_MAX}文字[もじ]まで)`), ' ', vi(`Tên (tối đa ${R.NAME_MAX} ký tự)`)), input, error,
       h('div.row', h('button.main', { type: 'submit' }, ja('はじめる'), icon('next'))),
       h('div.row', h('button.link', { type: 'button', onclick: () => V.transfer(true) }, ja('前[まえ]の記録[きろく]がある人[ひと]'))));
       body.replaceChildren(form);
+    };
+    // 記録は、段を選んだときに、はじめて作る
+    const choosing = (name) => {
+      const begin = (lv) => () => { V.save = R.newSave(name, lv); R.startEp(V.save, 0); V.store(); V.apply(); V.go('scene'); };
+      const ask = h('p.words', { tabindex: '-1' }, ja('どのくらいの日本語[にほんご]から、この子[こ]に教[おし]えますか？'));
+      body.replaceChildren(h('div.talk', ask, h('p', vi('Bạn muốn bắt đầu dạy bé từ trình độ tiếng Nhật nào?')),
+        h('div.levels', R.STARTS.map((lv) => h('button.quiet', { onclick: begin(lv) }, R.LEVELS[lv].id.slice(0, 2))),
+          h('button.quiet.wide', { onclick: begin(R.LEVEL.start) }, ja('わからない'), vi('Không rõ'))),
+        h('p.note', ja('あとから、設定[せってい]で変[か]えられます。'), ' ', vi('Bạn có thể đổi lại sau trong phần cài đặt.'))));
+      root.scrollTo(0, 0);
+      ask.focus({ preventScroll: true });
     };
     const first = () => body.replaceChildren(h('div.talk',
       h('p.words', ja(V.install.inside ? 'Safari か Chrome で開[ひら]くと、記録[きろく]がなくなりません。' : 'ホーム画面[がめん]に追加[ついか]してから、はじめよう。')),
@@ -38,10 +45,10 @@
   }
 
   function room() {
-    const save = V.save, due = R.dueToday(save, V.today()).length, doneAll = save.done >= D.eps.length;
+    const save = V.save, due = R.dueAll(save, V.today()).length, fresh = due > 0 && save.morning !== V.today(), doneAll = save.done >= D.eps.length;
     const st = V.stage({ bg: 'room', who: '', mood: 'calm' });
     const known = Object.keys(save.words).filter((id) => D.byId[id]);
-    const bubble = h('p.bubble', { 'aria-live': 'polite' }, ja(due ? 'おはよう。教[おし]えてもらった言[い]い方[かた]、ちょっと忘[わす]れちゃった……。' : known.length ? 'さわると、おぼえた言葉[ことば]を話[はな]すよ。' : 'はじめまして……。'));
+    const bubble = h('p.bubble', { 'aria-live': 'polite' }, ja(fresh ? 'おはよう。教[おし]えてもらった言[い]い方[かた]、ちょっと忘[わす]れちゃった……。' : known.length ? 'さわると、おぼえた言葉[ことば]を話[はな]すよ。' : 'はじめまして……。'));
     let last = '';
     const chat = h('button.poke', { 'aria-label': `${save.name}に話しかける`, onclick: () => {
       if (!known.length) return;
@@ -65,10 +72,11 @@
         V.go('scene');
       } }, h('span.no', String(i + 1)), h('span.t', ja(open ? ep.title : 'まだ ひみつ'), open && h('small', vi(ep.vi))), again && icon('check')));
     }));
+    // その日の1回目だけ、朝のひとことを先に出す。残りは、話のあとに控えめに置く
+    const morning = h(`button.${fresh ? 'main' : 'quiet'}`, { onclick: () => V.go('morning') }, ja(`朝[あさ]のひとこと (${fresh ? Math.min(due, R.PER_ROUND) : `あと${due}`}文[ぶん])`), icon('next'));
+    if (fresh) main.className = 'quiet';
     V.play = h('div.play', h('div.talk',
-      due ? h('div.row.first', h('button.main', { onclick: () => V.go('morning') }, ja(`朝[あさ]のひとこと (${due}文[ぶん])`), icon('next'))) : null,
-      h(`div.row.first${due ? '.second' : ''}`, main), eps));
-    if (due) main.className = 'quiet';
+      fresh ? [h('div.row.first', morning), h('div.row.first', main)] : [h('div.row.first', main), due > 0 && h('div.row.first', morning)], eps));
     V.show(h('main.scene.room', h('header.bar', h('div.where', h('span', save.name)), V.iconButton('book', 'ことば帳', () => V.go('book')), V.iconButton('gear', '設定', () => V.go('settings'))), st.el, V.play));
   }
   V.screens = { ...(V.screens || {}), start, room };

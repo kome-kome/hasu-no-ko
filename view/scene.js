@@ -63,27 +63,33 @@
     return V.sheet('むずかしい言[い]い方[かた]が、できるようになった！', h('div.rise', h('div', { svg: V.hasu({ stage: R.stageOf(V.save), mood: 'happy' }) }), h('p', ja(`つぎからは、${R.LEVELS[V.save.lv].name} の言[い]い方[かた]が出[で]るよ。`)), h('p', V.vi('Bạn đã dùng được cách nói khó hơn rồi! Từ giờ câu sẽ khó hơn một chút.'))), [['つづける', true, 'main']]);
   };
 
-  // 朝のひとこと: 忘れかけた文を3つ助ける
+  // 朝のひとこと: 忘れかけた文を、3つずつ助ける。残りがあれば、続けるかを聞く
+  const more = (left) => V.sheet('まだ、忘[わす]れかけた文[ぶん]があるよ。つづける？', h('p', V.vi('Vẫn còn câu sắp quên. Bạn muốn tiếp tục không?')), [['部屋[へや]へ', false], [`あと${Math.min(left, R.PER_ROUND)}文[ぶん]`, true, 'main']]);
   async function morning() {
-    const mine = ++run, save = V.save, ids = R.dueToday(save, V.today());
+    const mine = ++run, save = V.save;
     const st = V.stage({ bg: 'room', who: '' });
     const where = h('div.where');
     frame(st, [V.iconButton('home', '部屋へもどる', () => { run += 1; V.voice.stop(); V.go('room'); }), where]);
-    let fine = 0;
-    for (const [i, id] of ids.entries()) {
-      const s = D.byId[id];
-      where.replaceChildren(h('span', ja(`朝[あさ]のひとこと ${i + 1} / ${ids.length}`)));
-      await talk(st, { who: 'me', ja: `おはよう……。えっと、「${s.cards[0].replace(/、$/, '')}……」 その次[つぎ]、なんだっけ？`, vi: 'Chào buổi sáng… Ừm, sau từ đó là gì nhỉ?', mood: 'puzzled' });
-      if (mine !== run) return;
-      const r = await V.board(s, { want: ['前[まえ]に教[おし]えた文[ぶん]を、思[おも]い出[だ]させてあげよう。', ''], action: '思[おも]い出[だ]させる', onReact: (m, good) => { st.mood(m); if (good) st.cheer(); } });
-      if (mine !== run) return;
-      R.recalled(save, id, V.today(), r.tries === 1);
-      if (r.tries === 1) fine += 1;
+    let fine = true, left = 0;
+    do {
+      const ids = R.dueToday(save, V.today());
+      for (const [i, id] of ids.entries()) {
+        const s = D.byId[id];
+        where.replaceChildren(h('span', ja(`朝[あさ]のひとこと ${i + 1} / ${ids.length}`)));
+        await talk(st, { who: 'me', ja: `おはよう……。えっと、「${s.cards[0].replace(/、$/, '')}……」 その次[つぎ]、なんだっけ？`, vi: 'Chào buổi sáng… Ừm, sau từ đó là gì nhỉ?', mood: 'puzzled' });
+        if (mine !== run) return;
+        const r = await V.board(s, { want: ['前[まえ]に教[おし]えた文[ぶん]を、思[おも]い出[だ]させてあげよう。', ''], action: '思[おも]い出[だ]させる', onReact: (m, good) => { st.mood(m); if (good) st.cheer(); } });
+        if (mine !== run) return;
+        R.recalled(save, id, V.today(), r.tries === 1);
+        if (r.tries !== 1) fine = false;
+        V.store();
+      }
+      save.morning = V.today();
       V.store();
-    }
-    save.morning = V.today();
-    V.store();
-    await talk(st, { who: 'me', ja: fine === ids.length ? 'ぜんぶ思[おも]い出[だ]した！ ありがとう！' : '思[おも]い出[だ]せた。もう忘[わす]れないようにするね。', vi: fine === ids.length ? 'Nhớ lại hết rồi! Cảm ơn nhé!' : 'Nhớ ra rồi. Từ giờ sẽ cố không quên.', mood: 'happy' });
+      left = R.dueAll(save, V.today()).length;
+    } while (left && await more(left));
+    const all = fine && !left;
+    await talk(st, { who: 'me', ja: all ? 'ぜんぶ思[おも]い出[だ]した！ ありがとう！' : '思[おも]い出[だ]せた。もう忘[わす]れないようにするね。', vi: all ? 'Nhớ lại hết rồi! Cảm ơn nhé!' : 'Nhớ ra rồi. Từ giờ sẽ cố không quên.', mood: 'happy' });
     if (mine === run) V.go('room');
   }
 

@@ -12,8 +12,15 @@
   async function wrong() { if (!(await reach())) return null; const s = now(); clear(); if ($('.leaf.wilt')) [s.cards.at(-1), ...s.cards.slice(0, -1)].forEach(pick); else { pick(s.decoys[0].t); s.cards.slice(1).forEach(pick); } $('.foot .main').click(); await wait(10); return s.id; }
   async function right() { if (!(await reach())) return null; const s = now(); clear(); s.cards.forEach(pick); $('.foot .main').click(); await wait(10); if (!$('.board.good')) throw new Error(`通じない: ${s.id}`); return s.id; }
   async function go(n) { const out = []; for (let i = 0; i < n; i++) { const id = await right(); if (!id) break; out.push(id); $('.board .main').click(); await wait(10); } return out; }
-  // 朝のひとことを最後まで。miss に入れた番目 (0から) は、わざと間違える
-  async function morning(miss = []) { const ids = R.dueToday(root.View.save, root.View.today()); $('.play .main').click(); for (const [i, id] of ids.entries()) { Drive.id = id; if (miss.includes(i)) await wrong(); await right(); $('.board .main').click(); await wait(10); } return ids; }
+  // 部屋から、朝のひとことを rounds 回ぶん (1回3文)。miss に入れた番目 (0から) は、わざと間違える。残りがあれば、続けるかを聞く画面で止まる
+  async function morning(miss = [], rounds = 1) {
+    const out = []; $('.play .main').click();
+    for (let r = 0; r < rounds; r++) {
+      const ids = R.dueToday(root.View.save, root.View.today()); if (r) { $('dialog .main').click(); await wait(10); }
+      for (const id of ids) { Drive.id = id; if (miss.includes(out.length)) await wrong(); await right(); $('.board .main').click(); await wait(10); out.push(id); }
+    }
+    return out;
+  }
   const Drive = { reach, wrong, right, go, morning };
   root.Drive = Drive;
 })(window);

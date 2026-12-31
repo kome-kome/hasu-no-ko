@@ -36,7 +36,14 @@
     eq([R.score(1, false), R.score(1, true), R.score(2, false), R.score(2, true)], [1, 0.5, 0, 0]);
     eq(run(2, Array(10).fill(0.5)), [2, null, 10]);
   });
-  test('段: N3前半から始まる', () => { eq(R.LEVELS[R.newSave('ハナ').lv].id, 'N3a'); });
+  test('段: 選んだ段から始まり、読み直せる。選ばなければN3前半', () => {
+    eq(R.LEVELS[R.newSave('ハナ').lv].id, 'N3a'); eq(R.STARTS.map((lv) => R.LEVELS[lv].id), ['N5', 'N4', 'N3a', 'N2a', 'N1']);
+    for (const lv of R.STARTS) { const st = fakeStorage(), s = R.newSave('ハナ', lv); R.startEp(s, 0); eq(R.questionAt(s).lv, lv, '1問目'); R.storeSave(st, s); eq(R.loadSave(st, 1), { status: 'ok', save: s }); }
+  });
+  test('段: 選び直すと、次の場面から変わる。前の正解率は引きつがない', () => {
+    const s = saveAt(4), r = { tries: 1, hinted: false }; s.recent = Array(9).fill(0); R.setLevel(s, 0); eq([s.lv, s.recent], [0, []]);
+    eq(R.questionAt(s).lv, 4, '教える'); R.answered(s, R.questionAt(s), r, '2027-01-01'); R.advance(s); eq(R.questionAt(s).lv, 4, '使ってみる'); R.answered(s, R.questionAt(s), r, '2027-01-01'); R.advance(s); eq(R.questionAt(s).lv, 0, '次の場面');
+  });
 
   const playAll = (s, point) => {
     let n = 0; const seen = new Set();
@@ -58,9 +65,19 @@
   test('物語: 終えた話の数で、姿が変わる', () => { const s = R.newSave('ハナ'); eq([0, 1, 2, 3, 4].map((n) => { s.done = n; return R.stageOf(s); }), [0, 0, 1, 1, 2]); });
 
   const ids = Object.keys(D.byId);
-  test('復習: 教えた日には出ず、翌日に3文出る。終えた日には、もう出ない', () => {
-    const s = R.newSave('ハナ'); ids.slice(0, 5).forEach((id) => R.learned(s, id, '2026-12-31', false));
-    eq(R.dueToday(s, '2026-12-31'), []); eq(R.dueToday(s, '2027-01-01').length, 3, '年をまたぐ'); s.morning = '2027-01-01'; eq(R.dueToday(s, '2027-01-01'), []); eq(R.dueToday(s, '2027-01-02').length, 3);
+  test('復習: 教えた日には出ず、翌日に3文ずつ出る。続けると残りが出て、同じ日に同じ文は2度出ない', () => {
+    const s = R.newSave('ハナ'), day = '2027-01-01', out = []; ids.slice(0, 5).forEach((id) => R.learned(s, id, '2026-12-31', false));
+    eq(R.dueToday(s, '2026-12-31'), []); eq([R.dueToday(s, day).length, R.dueAll(s, day).length], [3, 5], '年をまたぐ');
+    for (const n of [3, 2, 0]) { const now = R.dueToday(s, day); eq(now.length, n); now.forEach((id, i) => { out.push(id); R.recalled(s, id, day, i > 0); }); s.morning = day; }
+    eq([...out].sort(), ids.slice(0, 5).sort());
+  });
+  test('復習: 残りも続ければ、予定の日に必ず出る。1日1話で全問正解なら、15日目に終わる', () => {
+    const s = R.newSave('ハナ'), late = []; let day = '2027-01-01', n = 0;
+    for (; n < 99 && (s.done < D.eps.length || Object.values(s.words).some((w) => w.due)); n++, day = R.addDays(day, 1)) {
+      for (let now = R.dueToday(s, day); now.length; now = R.dueToday(s, day)) for (const id of now) { if (s.words[id].due !== day) late.push(id); R.recalled(s, id, day, true); }
+      if (s.done < D.eps.length) { R.startEp(s, s.done); while (s.at) { R.answered(s, R.questionAt(s), { tries: 1, hinted: false }, day); R.advance(s); } }
+    }
+    none(late, '遅れた文'); eq([Object.keys(s.words).length, n], [40, 15]);
   });
   test('復習: 間違えた文が先。言えたら3日後・7日後、その次でおしまい。間違えたら翌日', () => {
     const s = R.newSave('ハナ'); ids.slice(0, 4).forEach((id, i) => R.learned(s, id, '2027-01-01', i === 3)); eq(R.dueToday(s, '2027-01-02')[0], ids[3]);

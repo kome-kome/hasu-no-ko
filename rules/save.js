@@ -5,8 +5,8 @@
   const KEY = 'hasu-no-ko-save', BROKEN = 'hasu-no-ko-broken-', HEAD = 'HASU1-';
   const REV = 1, UPGRADE = {}, NAME_MAX = 8;
 
-  const newSave = (name) => ({
-    rev: REV, name, lv: R.LEVEL.start, recent: [], done: 0, at: null, words: {}, morning: '',
+  const newSave = (name, lv = R.LEVEL.start) => ({
+    rev: REV, name, lv, recent: [], done: 0, at: null, words: {}, morning: '',
     opts: { ruby: true, voice: true, sfx: true },
   });
   // 読むときにもう一度かけて確かめるので、2回かけても変わらない形にする (切った後ろの空白も取る)
