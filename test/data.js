@@ -26,6 +26,11 @@
   });
   test('データ: 訳と解説は、文字化けや書きかけが無い', () => { none([...all.flatMap((s) => [[s.id, s.vi], [s.id, s.tip]]), ...lines.map((l) => [l.ja, l.vi])].filter(([, v]) => /undefined|TODO|\uFFFD|\s{2,}/.test(v)).map(([id]) => id), 'おかしな文字'); });
   test('データ: 同じ文が2度出ない', () => { const seen = new Map(); none(all.filter((s) => { const t = R.plain(s.cards.join('')), had = seen.has(t); seen.set(t, s.id); return had; }).map((s) => s.id), '同じ文'); });
+  test('引っぱる: 放した場所から、何番目に入るかが決まる', () => {
+    const box = (left, right, top) => ({ left, right, top, bottom: top + 48 }), at = (x, y) => root.View.dropAt([box(20, 100, 0), box(110, 200, 0), box(20, 140, 58)], x, y); // 1行目に2枚、2行目に1枚
+    eq([at(30, 20), at(90, 20), at(180, 20)], [0, 1, 2], '1行目'); eq([at(30, 80), at(130, 80)], [2, 3], '2行目'); eq(at(30, 53), 2, '行の間');
+    eq([at(30, -90), at(180, -90)], [0, 2], '上へはみ出す'); eq([at(30, 400), at(300, 400)], [2, 3], '下へはみ出す');
+  });
   test('知らせる: フォームに、番号と今の訳が入る。付けた名前は入らない', () => {
     const V = root.View, form = V.FORM, name = V.name; V.name = () => 'ハナコ';
     try {

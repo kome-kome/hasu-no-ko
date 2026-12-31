@@ -7,8 +7,8 @@
   // 間違いの種類ごとの、蓮の子の反応
   const REACT = {
     decoy: ['あれ……？ 何[なに]かちがう言葉[ことば]が、まざっているみたい。', 'Ơ…? Hình như có từ nào đó không đúng.'],
-    end: ['文[ぶん]が、とちゅうで終[お]わっちゃった……？\n色[いろ]のちがう葉[は]を、動[うご]かしてみて。', 'Câu bị dừng giữa chừng rồi…? Hãy thử đổi chỗ những chiếc lá khác màu nhé. Trong tiếng Nhật, động từ hoặc phần kết luận đứng ở cuối câu.'],
-    order: ['言葉[ことば]の順番[じゅんばん]が、こんがらがっちゃった……。\n色[いろ]のちがう葉[は]を、動[うご]かしてみて。', 'Thứ tự các từ bị rối rồi… Hãy thử đổi chỗ những chiếc lá khác màu nhé. Từ bổ nghĩa luôn đứng ngay trước từ mà nó bổ nghĩa.'],
+    end: ['文[ぶん]が、とちゅうで終[お]わっちゃった……？\n色[いろ]のちがう葉[は]を、引[ひ]っぱって動[うご]かしてみて。', 'Câu bị dừng giữa chừng rồi…? Hãy thử kéo những chiếc lá khác màu sang chỗ khác nhé. Trong tiếng Nhật, động từ hoặc phần kết luận đứng ở cuối câu.'],
+    order: ['言葉[ことば]の順番[じゅんばん]が、こんがらがっちゃった……。\n色[いろ]のちがう葉[は]を、引[ひ]っぱって動[うご]かしてみて。', 'Thứ tự các từ bị rối rồi… Hãy thử kéo những chiếc lá khác màu sang chỗ khác nhé. Từ bổ nghĩa luôn đứng ngay trước từ mà nó bổ nghĩa.'],
     short: ['もう少[すこ]し、言葉[ことば]がいるみたい。', 'Hình như còn thiếu từ.'],
   };
   function shuffle(list) {
@@ -94,6 +94,7 @@
         setTimeout(() => button.classList.remove('on'), at);
       }
 
+      V.drag(stem, (from, to) => { V.sound.play('pick'); line.splice(to, 0, ...line.splice(from, 1)); draw(); });
       foot.append(h('button.main', { onclick: check }, ja(action)));
       const panel = h('div.board', ask, stem, say, pond, foot);
       draw();

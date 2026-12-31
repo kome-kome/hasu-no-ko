@@ -35,6 +35,7 @@ const FILES = [
   './view/ui.js',
   './view/report.js',
   './view/install.js',
+  './view/drag.js',
   './view/teach.js',
   './view/scene.js',
   './view/book.js',

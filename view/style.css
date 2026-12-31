@@ -116,7 +116,9 @@ button:disabled { cursor: default; }
 .leaf rt { color: #3f6b3f; }
 .leaf:hover:not(:disabled) { background: #ecf8cf; }
 .pond .leaf { rotate: var(--tilt); animation: float 4s ease-in-out var(--wait) infinite; box-shadow: 0 5px 8px -4px rgb(18 64 63 / .45); }
-.stem .leaf { animation: land .35s var(--ease); }
+.stem .leaf { animation: land .35s var(--ease); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } /* 葉の上では、指の動きを画面送りに使わない */
+.leaf.held { position: relative; z-index: 2; cursor: grabbing; transition: none; animation: none; opacity: .8; box-shadow: 0 10px 14px -6px rgb(18 64 63 / .5); }
+.here { position: absolute; z-index: 3; width: 5px; border-radius: 5px; background: var(--flower-dark); box-shadow: 0 0 0 2px var(--paper); pointer-events: none; } /* 引っぱっている葉の手前に出す */
 .gap { visibility: hidden; border: 2px solid transparent; }
 .wilt { background: #d9d6bd; border-color: #a39f7d; color: #5d5a42; text-decoration: line-through; animation: none !important; box-shadow: none !important; }
 .move { background: var(--petal); border-color: var(--flower); border-style: dashed; color: var(--ink); }
