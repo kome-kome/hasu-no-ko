@@ -141,7 +141,7 @@
     const bad = [], at = new Set();
     for (const s of Object.values(D.byId)) { const c = R.choices(s); at.add(c.findIndex((x) => x.right)); if (c.length !== 3 || new Set(c.map((x) => x.vi)).size !== 3 || c.filter((x) => x.right).map((x) => x.vi).join() !== s.vi) bad.push(s.id); }
     none(bad, 'おかしな文'); eq([...at].sort(), [0, 1, 2]);
-    const near = Object.values(D.byId).filter((s) => ['2-4-N5-A', '3-2-N5-B'].includes(s.id)); // 訳の言葉が半分同じ、ただ1組の文
+    const near = Object.values(D.byId).filter((s) => ['2-4-N5-A', '3-2-N5-B'].includes(s.id)); // 訳の言葉が半分同じ文
     eq(near.length, 2); for (let i = 0; i < 200; i++) ok(!R.choices(near[0]).some((c) => c.vi === near[1].vi), '訳が似た文が混ざる');
   });
   test('開いた日: 1か月を1つの数で残す。同じ日は1回だけ。31日も残せる', () => {
@@ -151,6 +151,25 @@
   test('復習: 覚えた文を教え直しても、間違えなければ予定は変わらない', () => { const s = R.newSave('ハナ'); R.learned(s, ids[0], '2027-01-01', false); R.learned(s, ids[0], '2027-01-09', false); eq(s.words[ids[0]].due, '2027-01-02'); R.learned(s, ids[0], '2027-01-09', true); eq(s.words[ids[0]].due, '2027-01-10'); });
 
   const used = () => { const s = saveAt(3); for (let i = 0; i < 7; i++) { R.answered(s, R.questionAt(s), { tries: 1 + (i % 2), hinted: false }, '2027-01-01'); R.advance(s); } s.opts.ruby = false; return s; };
+  test('けいこ: 文法は、穴うめと並べるが半分ずつ。終えると、次は形が入れかわる。言葉は、いつも穴うめ', () => {
+    const s = R.newSave('ハナ'), forms = (u) => R.lesson(s, u).map((q) => q.form).join(), b = R.unitOf('N5-b01'), k = R.unitOf('N5-k01'), fill = Array(10).fill('fill').join();
+    eq(R.lesson(s, b).map((q) => q.id), b.ids); eq([forms(b), forms(k)], ['fill,line,fill,line,fill,line,fill,line,fill,line', fill]); R.finished(s, b, 7); R.finished(s, k, 10); eq([forms(b), forms(k)], ['line,fill,line,fill,line,fill,line,fill,line,fill', fill]);
+    R.finished(s, b, 4); eq(s.keiko, { 'N5-b01': 7, 'N5-k01': 10 }, 'いちばん良かった点'); R.finished(s, b, 9); eq(s.keiko['N5-b01'], 9); eq([R.nextUnit(b).id, R.nextUnit(R.unitOf('N5-b13'))], ['N5-b02', null], '次のまとまり');
+  });
+  test('けいこ: 選ぶものは4つで、正しいカードは1つ。場所は決まっていない', () => {
+    const at = new Set(), bad = []; for (const s of Object.values(D.byId)) if (s.unit) { const o = R.options(s); at.add(o.findIndex((x) => x.right)); if (o.length !== 4 || o.filter((x) => x.right).map((x) => x.t).join() !== s.cards[s.blank]) bad.push(s.id); }
+    none(bad, 'おかしな文'); eq([...at].sort(), [0, 1, 2, 3]);
+  });
+  test('けいこ: 間違えた文だけが、次の日の朝のひとことに出る。物語の段は動かない', () => {
+    const s = R.newSave('ハナ'), day = '2027-01-01', u = R.unitOf('N5-b02'); u.ids.forEach((id, i) => R.practiced(s, id, day, i === 3)); eq(Object.keys(s.words), [u.ids[3]]); eq([s.lv, s.recent], [R.newSave('ハナ').lv, []]);
+    eq(R.morningSet(s, day), [], 'その日'); eq(R.morningSet(s, '2027-01-02'), [{ id: u.ids[3], form: 'line', extra: false }], '次の日'); R.recalled(s, u.ids[3], '2027-01-02', true); R.practiced(s, u.ids[3], '2027-01-03', false); eq(s.words[u.ids[3]].step, 1, '正解しても、予定は動かない');
+  });
+  test('けいこ: 点は記録と引き継ぎコードに残る。けいこの無い、1.7.0 までの記録も読める。おかしな点は読まない', () => {
+    const st = fakeStorage(), s = used(); s.keiko = { 'N5-b01': 8, 'N3a-k10': 0 }; R.storeSave(st, s); eq(R.loadSave(st, 1).save, s); eq(R.fromCode(R.toCode(s)), s);
+    const { keiko, ...old } = used(), was = fakeStorage({ [R.KEY]: JSON.stringify(old) }), got = R.loadSave(was, 1); eq(got, { status: 'ok', save: { ...old, keiko: {} } }); eq(was.keys(), [R.KEY], '控えは要らない'); eq(R.fromCode(R.toCode(old)), { ...old, keiko: {} });
+    for (const k of [[], null, { x: 1 }, { 'N5-b01': 11 }, { 'N5-b01': 1.5 }, { 'N5-b01': '8' }]) eq(R.loadSave(fakeStorage({ [R.KEY]: JSON.stringify({ ...old, keiko: k }) }), 1).status, 'broken', JSON.stringify(k));
+  });
+
   test('保存: 読み直すと、同じ所から続けられる', () => { const st = fakeStorage(), s = used(); R.storeSave(st, s); eq(R.loadSave(st, 1), { status: 'ok', save: s }); eq(R.loadSave(fakeStorage(), 1).status, 'empty'); });
   test('開いた日: 印を付けた日と、合計が分かる', () => {
     const s = R.newSave('ハナ'); eq([R.cameDays(s, '2027-01'), R.cameCount(s)], [[], 0]); for (const d of ['2027-01-01', '2027-01-15', '2027-01-31', '2027-02-28']) R.came(s, d);
@@ -162,7 +181,7 @@
     eq(seen.slice(0, 3), [['2027-01-02', 1, false], ['2027-01-05', 2, false], ['2027-01-12', 3, false]]); eq(seen.slice(3).map((x) => x[1]), [3, 3]); ok(!R.isSleepy(w(), '2030-01-01'), '全部終わった花は、ずっと起きている');
     R.recalled(s, id, day, false); eq([R.bloomOf(w()), R.isSleepy(w(), '2027-12-31')], [3, true], '間違えて、長く休んだあと');
   });
-  const readings = [...new Map(Object.values(D.byId).flatMap((s) => s.cards.flatMap((c) => R.parse(c).filter((p) => p.r && p.r.length > 1).map((p) => [`${p.t}[${p.r}]`, p])))).values()];
+  const readings = [...new Map(Object.values(D.byId).flatMap((s) => s.cards.flatMap((c) => R.parse(c).filter((p) => p.r && R.leavesOf(p.r).length > 1).map((p) => [`${p.t}[${p.r}]`, p])))).values()];
   const dice = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647; // 毎回同じ目が出るさいころ
   test('漢字の読み: 読みを葉に分け、まぎらわしい葉を選ぶ', () => {
     eq(['びょういん', 'いっかい', 'きょう', 'こころ'].map(R.leavesOf), [['びょ', 'う', 'い', 'ん'], ['い', 'っ', 'か', 'い'], ['きょ', 'う'], ['こ', 'こ', 'ろ']]);
@@ -183,8 +202,8 @@
     }
     none(bad, '読み');
   });
-  test('漢字の読み: 文ごとに1つずつ出し、同じ漢字は2回出さない。読みが1文字の漢字だけの文では、出さない', () => {
-    const all = Object.values(D.byId), bad = [], short = all.filter((s) => !s.cards.some((c) => R.parse(c).some((p) => p.r && p.r.length > 1)));
+  test('漢字の読み: 文ごとに1つずつ出し、同じ漢字は2回出さない。葉が1枚の漢字だけの文では、出さない', () => {
+    const all = Object.values(D.byId), bad = [], short = all.filter((s) => !s.unit).filter((s) => !s.cards.some((c) => R.parse(c).some((p) => p.r && R.leavesOf(p.r).length > 1)));
     eq(R.kanjiSet(short.map((s) => s.id)), []); ok(short.length > 0 && short.length < 40, `出ない文が ${short.length}`);
     for (const s of all) for (const seed of [5, 66, 777]) for (const q of R.kanjiSet([s.id], new Set(), dice(seed))) {
       const same = R.parse(q.card).filter((p) => p.t === q.t); if (q.s !== s || !s.cards.includes(q.card) || same.length !== 1 || same[0].r !== q.r) bad.push(`${s.id} ${q.t}`);

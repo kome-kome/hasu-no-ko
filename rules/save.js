@@ -13,7 +13,7 @@
   };
 
   const newSave = (name, lv = R.LEVEL.start) => ({
-    rev: REV, name, lv, recent: [], done: 0, at: null, words: {}, morning: '', days: {},
+    rev: REV, name, lv, recent: [], done: 0, at: null, words: {}, morning: '', days: {}, keiko: {},
     opts: { ruby: true, voice: true, sfx: true },
   });
   // 読むときにもう一度かけて確かめるので、2回かけても変わらない形にする (切った後ろの空白も取る)
@@ -26,16 +26,19 @@
   const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
   const isDays = (d) => isObj(d) && Object.entries(d).every(([month, n]) => /^\d{4}-\d{2}$/.test(month) && isInt(n, 1, 2 ** 31 - 1));
 
+  const isKeiko = (k) => isObj(k) && Object.entries(k).every(([id, n]) => /^N\d[ab]?-[bk]\d\d$/.test(id) && isInt(n, 0, 10));
+
   function isValid(s) {
     return isObj(s) && s.rev === REV && typeof s.name === 'string' && s.name !== '' && s.name === cleanName(s.name)
       && isInt(s.lv, 0, R.LEVELS.length - 1) && Array.isArray(s.recent) && s.recent.length <= R.LEVEL.window && s.recent.every((p) => [0, 0.5, 1].includes(p))
       && isInt(s.done, 0, D.eps.length) && isPlace(s.at) && isObj(s.words) && Object.values(s.words).every(isWord)
-      && (s.morning === '' || isDay(s.morning)) && isDays(s.days) && isObj(s.opts) && ['ruby', 'voice', 'sfx'].every((k) => typeof s.opts[k] === 'boolean');
+      && (s.morning === '' || isDay(s.morning)) && isDays(s.days) && isKeiko(s.keiko) && isObj(s.opts) && ['ruby', 'voice', 'sfx'].every((k) => typeof s.opts[k] === 'boolean');
   }
   function read(text) { // 読めなければ null
     try {
       const s = JSON.parse(text);
       while (s.rev < REV) { UPGRADE[s.rev](s); s.rev += 1; }
+      if (!('keiko' in s)) s.keiko = {}; // 1.8.0 で足した。前の版は、知らない項目を見ずに読むので、REV は上げない (上げると、前の版に戻したとき読めなくなる)
       return isValid(s) ? s : null;
     } catch (e) { return null; }
   }

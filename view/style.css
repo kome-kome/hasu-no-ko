@@ -159,6 +159,16 @@ button:disabled { cursor: default; }
 .reading { font-size: 21px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
 .reading b { background: var(--petal); border-radius: 8px; padding: 0 6px; }
 
+/* けいこ: 穴うめと、まとまりの一覧 */
+.fill .whole { padding: 4px 20px 14px; }
+.hole { display: inline-block; width: 4.2em; height: 1.35em; margin: 0 4px; vertical-align: -.25em; background: var(--petal); border-bottom: 3px solid var(--flower); border-radius: 8px 8px 0 0; }
+.fill .pick { min-height: 52px; padding: 6px 18px; font-size: 19px; line-height: 1.8; }
+.fill .picks { gap: 8px; }
+.unit { padding: 10px 4px; }
+.unit .names { font-size: 16px; line-height: 1.8; }
+.unit .names > span { display: inline-block; }
+.unit .score { flex: none; font-weight: 700; font-size: 15px; color: var(--flower-dark); font-variant-numeric: tabular-nums; }
+
 /* 通じたとき */
 .over { padding: 18px 20px 0; gap: 14px; background: var(--paper); }
 .over.good { background: var(--gold-pale); min-height: 100%; }

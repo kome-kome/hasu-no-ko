@@ -55,6 +55,6 @@
     V.save = save;
     V.store(); V.apply(); V.go('room');
   }
-  Object.assign(V, { wordRow, transfer });
+  Object.assign(V, { wordRow, page, transfer });
   V.screens = { ...(V.screens || {}), book, settings };
 })(window);

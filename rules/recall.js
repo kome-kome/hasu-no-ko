@@ -52,7 +52,8 @@
   }
 
   // 意味を選ぶ問題の、選ぶもの [{vi, right}]。同じ段の、別の場面の訳を2つ混ぜる。訳が似ている文は使わない
-  const wordsOf = (vi) => new Set(vi.toLowerCase().match(/[\p{L}\d]+/gu));
+  const split = new Map(); // 同じ訳を何度もくらべるので、分けた結果を取っておく
+  const wordsOf = (vi) => { if (!split.has(vi)) split.set(vi, new Set(vi.toLowerCase().match(/[\p{L}\d]+/gu))); return split.get(vi); };
   function alike(a, b) {
     const x = wordsOf(a), y = wordsOf(b), both = [...x].filter((w) => y.has(w)).length;
     return both / (x.size + y.size - both) >= 0.5;

@@ -81,13 +81,14 @@
   }
 
   // onReact(mood) で、舞台の蓮の子の顔を変える。終わると {tries, hinted} を返す。
-  // ear は、聞いて並べるときに、声を聞くところを作るもの。「今は聞けない」なら {mute: true} を返す
-  function board(s, { want, action, onReact, ear }) {
+  // ear は、聞いて並べるときに、声を聞くところを作るもの。「今は聞けない」なら {mute: true} を返す。shown なら、意味をはじめから見せる
+  function board(s, { want, action, onReact, ear, shown }) {
     return new Promise((done) => {
       let tries = 0, hinted = false, over = false;
       const { line, parts, foot, draw, react, wilt } = tray(mix(s.cards, s.decoys.map((d) => d.t)), ['並べた言葉', '言葉のカード']);
       const mean = V.viToggle(want[1] ? `${want[1]}\n→ ${s.vi}` : s.vi, { onshow: () => { if (!over && !tries) hinted = true; } });
       const ask = h('div.want', h('p', { tabindex: '-1' }, ja(want[0])), mean.button, mean.body);
+      if (shown) mean.button.click();
 
       function check() {
         const out = R.judge(s, line.map((c) => c.t));
@@ -115,9 +116,9 @@
       }
 
       foot.append(h('button.main', { onclick: check }, ja(action)));
-      const small = (on) => V.play.parentNode.classList.toggle('tight', on); // 聞くところのぶん、はじめから絵を小さくして、葉が全部見えるようにする
+      const small = (on) => V.play.parentNode.classList.toggle('tight', on); // 聞くところや、開いた意味のぶん、はじめから絵を小さくして、葉が全部見えるようにする
       const panel = h('div.board', ask, ear && ear(() => { small(false); done({ mute: true }); }), parts);
-      if (ear) small(true);
+      if (ear || shown) small(true);
       V.play.replaceChildren(panel);
       V.play.scrollTop = 0;
       ask.firstChild.focus({ preventScroll: true }); // キーボードと読み上げソフトが、問題文から始められるように

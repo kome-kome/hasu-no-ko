@@ -1,4 +1,4 @@
-// 朝のひとことの、聞く形・言う形と、漢字の読み。終わると {tries} を返す (1なら思い出せた)。「今は聞けない」を押したら {mute: true}
+// 朝のひとことの、聞く形・言う形と、漢字の読み。けいこの、穴うめ。終わると {tries} を返す (1なら思い出せた)。「今は聞けない」を押したら {mute: true}
 (function (root) {
   'use strict';
   const V = root.View, R = root.Rules;
@@ -35,6 +35,25 @@
     };
     panel.append(ask('{name}が言[い]った文[ぶん]は、どんな意味[いみ]？', 'Câu {name} vừa nói có nghĩa là gì?'), listen(s, () => done({ mute: true })),
       h('div.picks', R.choices(s).map((c) => h('button.pick', { onclick: () => pick(c) }, vi(c.vi)))));
+    open(panel);
+  });
+
+  // 文の空いた所に入るものを、4つから選ぶ。JLPT と同じ形。選べるのは1回だけ
+  const fill = (s, { onReact }) => new Promise((done) => {
+    const mean = V.viToggle(s.vi), panel = h('div.board.fill'), pick = (c) => {
+      onReact(c.right ? 'happy' : 'talk', c.right);
+      if (!c.right) V.sound.play('oops');
+      V.answer(panel, s, {
+        good: c.right, verdict: c.right ? '通[つう]じた！' : 'こう言[い]うと、通[つう]じるよ', why: !c.right, report: true,
+        under: !c.right && h('p.mine', h('span', ja('さっき選[えら]んだ言葉[ことば]')), ja(c.t)),
+        buttons: [toNext(() => done({ tries: c.right ? 1 : 2 }))],
+      });
+    };
+    const hole = h('span.hole', { role: 'img', 'aria-label': '空いた所' });
+    panel.append(h('div.want', h('p', { tabindex: '-1' }, ja('空[あ]いた所[ところ]に入[はい]るのは、どれ？')), mean.button, mean.body),
+      h('p.whole', V.whole(s).map((w, i) => (i !== s.blank ? w : i < s.cards.length - 1 ? hole : [hole, R.join([s.cards[i]]).slice(s.cards[i].length)]))), // 文の終わりが空くときは、「。」だけ残す
+      h('div.picks', R.options(s).map((c) => h('button.pick', { onclick: () => pick(c) }, ja(c.t)))));
+    V.play.parentNode.classList.add('tight');
     open(panel);
   });
 
@@ -98,5 +117,5 @@
     V.play.parentNode.classList.add('tight');
     open(panel);
   });
-  V.quiz = { mean, hear, say, yomi };
+  V.quiz = { mean, fill, hear, say, yomi };
 })(window);

@@ -76,9 +76,10 @@
     }));
     // その日の1回目だけ、朝のひとことを先に出す。予定の文が残っていれば、話のあとに控えめに置く
     const morning = h(`button.${fresh ? 'main' : 'quiet'}`, { onclick: () => V.go('morning') }, ja(`朝[あさ]のひとこと (${fresh ? ready : `あと${due}`}文[ぶん])`), icon('next'));
+    const keiko = h('div.row.first', h('button.quiet', { onclick: () => V.go('keiko') }, ja('ことばのけいこ'), vi('Luyện tập'), icon('next')));
     if (fresh) main.className = 'quiet';
     V.play = h('div.play', h('div.talk',
-      fresh ? [h('div.row.first', morning), h('div.row.first', main)] : [h('div.row.first', main), due > 0 && h('div.row.first', morning)], eps));
+      fresh ? [h('div.row.first', morning), h('div.row.first', main)] : [h('div.row.first', main), due > 0 && h('div.row.first', morning)], keiko, eps));
     V.show(h('main.scene.room', h('header.bar', h('div.where', h('span', save.name)), V.iconButton('book', 'ことば帳', () => V.go('book')), V.iconButton('gear', '設定', () => V.go('settings'))), st.el, V.play));
   }
   V.screens = { ...(V.screens || {}), start, room };

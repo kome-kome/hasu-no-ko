@@ -11,7 +11,8 @@
   // 花1つの絵。ねむそうな花は、どの段でも閉じた形にする (育った段は減らない)
   const flower = (stage, sleepy) => `<svg viewBox="0 0 200 200" aria-hidden="true">${PAD}${stage ? `<g transform="translate(0 66)">${V.blossom(sleepy ? 0 : stage - 1, sleepy)}</g>` : ''}${sleepy ? ZZZ : ''}</svg>`;
 
-  const wordsAt = (save, lv) => Object.values(D.byId).filter((s) => s.lv === lv).map((s) => ({ s, w: save.words[s.id] }));
+  // けいこの文は数が多いので、覚え中のもの (間違えた文) だけを浮かべる
+  const wordsAt = (save, lv) => Object.values(D.byId).filter((s) => s.lv === lv && (!s.unit || save.words[s.id])).map((s) => ({ s, w: save.words[s.id] }));
   // はじめに見せる段。今の段に花が無ければ、花がいちばん多い段
   function firstLevel(save) {
     const count = R.LEVELS.map((_, lv) => wordsAt(save, lv).filter((x) => x.w).length);

@@ -27,9 +27,8 @@
     });
   }
 
-  // 話の進み具合。10のつぼみが、1問ごとに咲く
-  function buds(at) {
-    const n = at.scene * 2 + at.part;
+  // 進み具合。10のつぼみが、1問ごとに咲く
+  function buds(n) {
     return h('div.buds', { role: 'img', 'aria-label': `10問のうち${n}問おわり` }, Array.from({ length: 10 }, (_, i) => h(`i${i < n ? '.open' : ''}`)));
   }
 
@@ -39,7 +38,7 @@
     let rose = false;
     const bar = [V.iconButton('home', '部屋へもどる', () => { run += 1; V.voice.stop(); V.go('room'); }), h('div.where')];
     frame(st, bar);
-    const head = () => bar[1].replaceChildren(h('span', ja(`${save.at.ep + 1}話[わ] ${D.eps[save.at.ep].title}`)), buds(save.at));
+    const head = () => bar[1].replaceChildren(h('span', ja(`${save.at.ep + 1}話[わ] ${D.eps[save.at.ep].title}`)), buds(save.at.scene * 2 + save.at.part));
 
     while (save.at) {
       const part = R.partAt(save), s = R.questionAt(save), first = save.at.part === 0;
@@ -128,5 +127,6 @@
       h('div.row', last || !D.eps[ep + 1] ? null : h('button.main', { onclick: () => { R.startEp(V.save, ep + 1); V.store(); V.go('scene'); } }, ja(`${ep + 2}話[わ]へ`), icon('next')), h(`button.${last ? 'main' : 'quiet'}`, { onclick: () => V.go('room') }, icon('home'), ja('部屋[へや]へ')))));
     V.show(h('main.scene', h('header.bar', V.iconButton('home', '部屋へもどる', () => V.go('room')), h('div.where')), st.el, V.play));
   }
+  Object.assign(V, { frame, buds });
   V.screens = { ...(V.screens || {}), scene: play, morning, ending };
 })(window);
