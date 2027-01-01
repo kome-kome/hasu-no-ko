@@ -11,8 +11,8 @@
   };
   const voiceOf = (who) => (who === 'me' || !who ? {} : { pitch: V.CAST[who].pitch });
 
-  // せりふを1つ出し、「つぎへ」を待つ
-  function talk(st, l) {
+  // せりふを1つ出し、「つぎへ」を待つ。below は、せりふの下に足すもの
+  function talk(st, l, below) {
     return new Promise((done) => {
       st.speaker(l.who);
       if (l.mood || l.who === 'me') st.mood(l.mood || 'talk');
@@ -21,7 +21,7 @@
       const go = () => { V.voice.stop(); done(); };
       const next = h('button.main', { onclick: go }, ja('つぎへ'), icon('next'));
       V.play.replaceChildren(h(`div.talk${l.who ? '' : '.told'}`,
-        name && h('p.name', ja(name)), h('p.words', ja(l.ja)), m.body,
+        name && h('p.name', ja(name)), h('p.words', ja(l.ja)), m.body, below,
         h('div.row', m.button, V.voice.ready() && l.who && h('button.quiet', { onclick: () => V.voice.say(R.plain(l.ja, V.name()), voiceOf(l.who)) }, icon('sound'), ja('聞[き]く')), next)));
       next.focus({ preventScroll: true });
     });
@@ -71,6 +71,7 @@
     const where = h('div.where');
     frame(st, [V.iconButton('home', '部屋へもどる', () => { run += 1; V.voice.stop(); V.go('room'); }), where]);
     let fine = true, left = 0, silent = false; // silent: 「今は聞けない」を押したので、もう聞く形を出さない
+    const grew = new Set();
     do {
       const set = R.morningSet(save, V.today());
       for (const [i, { id, form, extra }] of set.entries()) {
@@ -89,7 +90,9 @@
           r = await V.board(s, { want: ['前[まえ]に教[おし]えた文[ぶん]を、思[おも]い出[だ]させてあげよう。', ''], action: '思[おも]い出[だ]させる', onReact });
           if (mine !== run) return;
         }
+        const before = R.bloomOf(save.words[id]);
         if (!extra) R.recalled(save, id, V.today(), r.tries === 1);
+        if (R.bloomOf(save.words[id]) > before) grew.add(id);
         if (r.tries !== 1) fine = false;
         V.store();
       }
@@ -98,7 +101,7 @@
       left = R.dueAll(save, V.today()).length;
     } while (left && await more(left));
     const all = fine && !left;
-    await talk(st, { who: 'me', ja: all ? 'ぜんぶ思[おも]い出[だ]した！ ありがとう！' : '思[おも]い出[だ]せた。もう忘[わす]れないようにするね。', vi: all ? 'Nhớ lại hết rồi! Cảm ơn nhé!' : 'Nhớ ra rồi. Từ giờ sẽ cố không quên.', mood: 'happy' });
+    await talk(st, { who: 'me', ja: all ? 'ぜんぶ思[おも]い出[だ]した！ ありがとう！' : '思[おも]い出[だ]せた。もう忘[わす]れないようにするね。', vi: all ? 'Nhớ lại hết rồi! Cảm ơn nhé!' : 'Nhớ ra rồi. Từ giờ sẽ cố không quên.', mood: 'happy' }, grew.size > 0 && V.grown([...grew]));
     if (mine === run) V.go('room');
   }
 

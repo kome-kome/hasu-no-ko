@@ -1,2 +1,2 @@
 // 公開するたびに上げる。sw.js もこの番号を見て、新しいファイルを取りこむ。
-self.HASU_VERSION = '1.5.0';
+self.HASU_VERSION = '1.6.0';

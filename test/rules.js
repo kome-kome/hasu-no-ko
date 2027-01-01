@@ -152,6 +152,16 @@
 
   const used = () => { const s = saveAt(3); for (let i = 0; i < 7; i++) { R.answered(s, R.questionAt(s), { tries: 1 + (i % 2), hinted: false }, '2027-01-01'); R.advance(s); } s.opts.ruby = false; return s; };
   test('保存: 読み直すと、同じ所から続けられる', () => { const st = fakeStorage(), s = used(); R.storeSave(st, s); eq(R.loadSave(st, 1), { status: 'ok', save: s }); eq(R.loadSave(fakeStorage(), 1).status, 'empty'); });
+  test('開いた日: 印を付けた日と、合計が分かる', () => {
+    const s = R.newSave('ハナ'); eq([R.cameDays(s, '2027-01'), R.cameCount(s)], [[], 0]); for (const d of ['2027-01-01', '2027-01-15', '2027-01-31', '2027-02-28']) R.came(s, d);
+    eq([R.cameDays(s, '2027-01'), R.cameDays(s, '2027-02'), R.cameDays(s, '2027-03'), R.cameCount(s)], [[1, 15, 31], [28], [], 4]);
+  });
+  test('池: 思い出すたびに育ち、早くて12日目に満開。間違えても休んでも小さくならず、思い出す日が来たらねむそうになる', () => {
+    const s = R.newSave('ハナ'), id = ids[0], w = () => s.words[id], seen = []; let day = '2027-01-01'; R.learned(s, id, day, false); eq([R.bloomOf(w()), R.isSleepy(w(), day)], [0, false], '教えた日');
+    while (w().due) { day = w().due; ok(R.isSleepy(w(), day) && !R.isSleepy(w(), R.addDays(day, -1)), `${day} にねむくなる`); R.recalled(s, id, day, true); seen.push([day, R.bloomOf(w()), R.isSleepy(w(), day)]); }
+    eq(seen.slice(0, 3), [['2027-01-02', 1, false], ['2027-01-05', 2, false], ['2027-01-12', 3, false]]); eq(seen.slice(3).map((x) => x[1]), [3, 3]); ok(!R.isSleepy(w(), '2030-01-01'), '全部終わった花は、ずっと起きている');
+    R.recalled(s, id, day, false); eq([R.bloomOf(w()), R.isSleepy(w(), '2027-12-31')], [3, true], '間違えて、長く休んだあと');
+  });
   // 1.4.1 までの記録 (rev 1)。days と top が無い
   const rev1 = (o) => JSON.stringify({ rev: 1, name: 'Hoa Sen', lv: 3, recent: [1, 0.5, 0], done: 1, at: null, words: {}, morning: '', opts: { ruby: false, voice: true, sfx: true }, ...o });
   test('保存: 前の形の記録を、途中でも、全部終わっていても、朝のひとことの前でも、読みこめる', () => {

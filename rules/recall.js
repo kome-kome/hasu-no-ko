@@ -73,5 +73,11 @@
     save.days[month] = had | 1 << Number(day.slice(8)) - 1;
     return save.days[month] !== had; // はじめて開いた日なら true
   }
-  Object.assign(R, { GAPS, PER_ROUND, FORMS, dayOf, addDays, learned, recalled, dueAll, dueToday, morningSet, choices, came });
+  const cameDays = (save, month) => Array.from({ length: 31 }, (_, i) => i + 1).filter((d) => (save.days[month] || 0) >> d - 1 & 1);
+  const cameCount = (save) => Object.keys(save.days).reduce((n, month) => n + cameDays(save, month).length, 0);
+
+  // 池の花。0 葉, 1 つぼみ, 2 咲きかけ, 3 満開。top で決めるので、間違えても休んでも小さくならない
+  const bloomOf = (w) => Math.min(w.top, 3);
+  const isSleepy = (w, day) => !!w.due && w.due <= day; // 思い出す日が来た花
+  Object.assign(R, { GAPS, PER_ROUND, FORMS, dayOf, addDays, learned, recalled, dueAll, dueToday, morningSet, choices, came, cameDays, cameCount, bloomOf, isSleepy });
 })(typeof window !== 'undefined' ? window : globalThis);

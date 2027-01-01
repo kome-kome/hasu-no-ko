@@ -69,6 +69,8 @@ ${ARMS[arms]}
 <ellipse cx="67" cy="134" rx="8.500" ry="5.200" fill="#F4859F" opacity="${red}"/><ellipse cx="133" cy="134" rx="8.500" ry="5.200" fill="#F4859F" opacity="${red}"/>
 ${EYES[e]}${MOUTH[m]}${BROW[b]}${extra}</svg>`;
   }
+  // 花だけの絵。池に小さく並べるので、色は1色ずつ塗り、線を太くする
+  V.blossom = (stage, dull) => BLOOM[stage].map(([deg, size, deep, wide = 1]) => `<path d="${PETAL}" transform="translate(100 88) rotate(${deg}) scale(${(size * wide).toFixed(3)} ${size})" fill="${dull ? (deep ? '#D3A9B7' : '#E9D3DA') : deep ? '#F08FAF' : '#FCCFDC'}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`).join('');
   V.hasu = hasu;
   V.MOODS = Object.keys(MOODS);
 })(window);

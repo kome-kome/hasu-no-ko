@@ -8,6 +8,7 @@
 - 始める難しさを自分で選べます。その後は、正解率に合わせて N5 から N1 の7段で文が変わります（設定でも変えられます）
 - 分からないときは「Tiếng Việt」を押すと、ベトナム語の意味と解説が出ます
 - 次の日からは毎日、前に教えた文を思い出す「朝のひとこと」が3文あります。思い出すたびに、並べる → 聞いて意味を選ぶ → 聞いて並べる → 見ないで言う、と難しくなります（1・3・7・14・30日あけて出ます。予定の無い日は、おさらいが出ます）
+- 教えた文は、ことば帳の「池」で蓮の花になります。思い出すたびに、葉 → つぼみ → 咲きかけ → 満開と育ちます。間違えても休んでも、小さくなりません。開いた日は、暦に印が付きます
 - 声を聞けない所では「今は聞けない」を押すと、並べる形に変わります。声に出して言うときも、録音はしません
 - ホーム画面に追加すると、アプリのように開けて、圏外でも遊べます
 - 記録は端末の中だけに残ります。名前も記録も、外へ送りません
@@ -22,6 +23,7 @@ Bé Sen là trò chơi ghép câu tiếng Nhật dành cho người Việt đang
 - Bạn tự chọn trình độ để bắt đầu. Sau đó câu sẽ dễ hơn hoặc khó hơn (N5 đến N1) tuỳ theo tỉ lệ trả lời đúng
 - Khi không hiểu, nhấn “Tiếng Việt” để xem nghĩa và giải thích
 - Từ ngày hôm sau, mỗi ngày có 3 câu để ôn lại. Mỗi lần nhớ được, câu sẽ khó hơn: xếp thẻ → nghe rồi chọn nghĩa → nghe rồi xếp thẻ → tự nói mà không nhìn
+- Mỗi câu đã dạy trở thành một bông sen trong “ao” của ことば帳. Mỗi lần nhớ được câu, hoa sẽ lớn lên: lá → nụ → hé nở → nở rộ. Nhầm hay nghỉ vài ngày thì hoa cũng không nhỏ lại. Những ngày bạn mở trò chơi được đánh dấu trên lịch
 - Khi không nghe được, nhấn “Không nghe được” để chuyển sang xếp thẻ. Trò chơi không ghi âm giọng của bạn
 - Thêm vào màn hình chính để mở nhanh như ứng dụng và chơi được cả khi không có mạng
 - Dữ liệu chỉ được lưu trong máy của bạn, không gửi đi đâu cả

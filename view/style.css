@@ -217,6 +217,33 @@ input[type="text"] { font-size: 20px; }
 .lv { font-size: 14px; font-weight: 400; color: var(--ink-soft); }
 .now { font-size: 20px; font-weight: 700; }
 .now small { display: block; font-size: 15px; font-weight: 400; color: var(--ink-soft); }
+/* 池と暦 */
+.water {
+  display: grid; grid-template-columns: repeat(7, 1fr); padding: 10px 4px; border-radius: 22px;
+  background: var(--water-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120' fill='none' stroke='%23b9e0d8' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 26c14-5 30-5 44 0M120 60c18-6 38-6 56 0M40 98c12-4 26-4 38 0'/%3E%3C/svg%3E");
+}
+.spot { min-height: 44px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; transform: translate(var(--x), var(--y)); transition: background .2s var(--ease); }
+.spot svg { width: 100%; height: 100%; }
+i.spot::after { content: ""; width: 30%; aspect-ratio: 2; border: 2px solid #b9e0d8; border-radius: 50%; }
+.spot:hover, .spot[aria-pressed="true"] { background: rgb(251 254 252 / .6); }
+.tabs [aria-pressed="true"] { background: var(--ink); color: #fff; }
+.picked { scroll-margin: 12px 0; min-height: 60px; }
+.stage-name b { color: var(--flower); }
+.key { display: inline-block; width: 40px; height: 40px; flex: none; }
+.key svg { width: 100%; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; line-height: 1.4; }
+.legend li { display: flex; gap: 6px; align-items: center; }
+.legend .vi { display: block; color: var(--ink-soft); }
+.grown { display: grid; gap: 6px; background: #e9f4ef; border-radius: 16px; padding: 12px 14px; }
+.grown .row { gap: 2px 4px; }
+.grown .key { width: 44px; height: 44px; animation: land .6s var(--ease); }
+.month { font-weight: 700; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 380px; text-align: center; font-variant-numeric: tabular-nums; }
+.cal b { font-size: 14px; }
+.cal span { min-height: 38px; display: grid; place-items: center; border-radius: 60% 12% 60% 60%; font-size: 15px; color: var(--ink-soft); }
+.cal .came { background: var(--petal); color: var(--ink); font-weight: 700; }
+.cal .today { box-shadow: inset 0 0 0 2px var(--flower); }
+
 .lines li + li { border-top: 1px solid var(--rule); }
 .word-row { padding: 10px 0 12px; display: grid; gap: 6px; }
 .line { font-size: 18px; line-height: 1.9; }
@@ -244,6 +271,7 @@ input[role="switch"]:checked::after { transform: translateX(24px); }
 .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translateX(-50%); width: min(92vw, 460px); background: var(--ink); color: #fff; border-radius: 14px; padding: 12px 18px; font-size: 15px; z-index: 9; }
 .toast rt { color: #cfe7df; }
 
+@media (min-width: 600px) { .water { grid-template-columns: repeat(10, 1fr); } } /* 1話ぶんが、ちょうど1行になる */
 /* 広い画面では、舞台と言葉を横に並べる */
 @media (min-width: 900px) and (min-height: 480px) {
   .scene, .scene.tight { max-width: 1120px; height: min(100dvh, 780px); grid-template: auto minmax(0, 1fr) / 1.05fr 1fr; margin-top: max(0px, calc((100dvh - 780px) / 2)); }

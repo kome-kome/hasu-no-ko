@@ -17,6 +17,7 @@
     for (const id of Object.keys(save.words)) { const s = D.byId[id]; if (s) { const k = `${s.lv}|${s.g}`; groups.set(k, [...(groups.get(k) || []), s]); } }
     const keys = [...groups.keys()].sort((a, b) => a.split('|')[0] - b.split('|')[0]);
     page('ことば帳[ちょう]',
+      keys.length > 0 && V.pond(), V.calendar(),
       h('p.now', ja(`今[いま]の段[だん]: ${R.LEVELS[save.lv].name}`), h('small', vi('Độ khó hiện tại (tự thay đổi theo tỉ lệ trả lời đúng)'))),
       keys.length ? keys.map((k) => h('section', h('h2', ja(k.split('|')[1]), h('span.lv', R.LEVELS[k.split('|')[0]].name)), h('ul.lines', groups.get(k).map(wordRow))))
         : h('p', ja('まだ、おぼえた文[ぶん]がありません。1話[わ]をはじめると、ここにたまります。')));
