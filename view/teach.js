@@ -16,6 +16,12 @@
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
+  // 正しい葉 right と、余分な葉 extra を混ぜる。はじめから答えの順にならないようにする
+  function mix(right, extra) {
+    const cards = shuffle([...right.map((t) => ({ t })), ...extra.map((t) => ({ t, decoy: true }))]);
+    if (cards.slice(0, right.length).every((c, i) => c.t === right[i])) cards.push(cards.shift());
+    return cards;
+  }
 
   const speak = (s, rate) => V.voice.say(R.plain(R.join(s.cards), V.name()), { rate });
   // 言葉を1つずつ光らせて、いっしょに言えるようにする。声は録らない
@@ -46,37 +52,43 @@
     setTimeout(() => { if (panel.isConnected) speak(s, 0.95); }, good ? 420 : 100);
   }
 
+  // 葉を並べる所 (茎と池) と、蓮の子の返事。文を並べるときと、漢字の読みを並べるときに使う。line は、並べた葉を前から順に入れたもの
+  function tray(cards, names) {
+    const line = [], foot = h('div.foot'), say = h('div.react', { 'aria-live': 'polite' });
+    const stem = h('div.stem', { 'aria-label': names[0], role: 'group' }), pond = h('div.pond', { 'aria-label': names[1], role: 'group' });
+    const leaf = (c, i, onclick) => h(`button.leaf${c.wilt ? '.wilt' : c.move ? '.move' : ''}`, { onclick, disabled: c.wilt, title: c.move && '場所がちがう', style: `--tilt:${((i * 37) % 7) - 3}deg;--wait:${(i * 0.37) % 2}s` }, ja(c.t));
+    function draw(focus) {
+      stem.replaceChildren(...line.map((c, i) => leaf(c, i, () => { V.sound.play('drop'); line.splice(i, 1); draw('stem'); })));
+      if (!line.length) stem.append(h('span.empty', ja('葉[は]をさわって、ここに並[なら]べよう')));
+      pond.replaceChildren(...cards.map((c, i) => (line.includes(c) ? h('span.gap', ja(c.t)) : leaf(c, i, () => { V.sound.play('pick'); line.push(c); draw('pond'); }))));
+      if (focus) { const b = (focus === 'stem' ? stem : pond).querySelector('button:not(:disabled)') || foot.querySelector('button'); if (b && b.matches && document.activeElement === document.body) b.focus({ preventScroll: true }); }
+    }
+    function react([jaText, viText], extra) {
+      say.replaceChildren(h('p.said', ja(jaText)), h('p.why', vi(viText)), ...(extra || []));
+      V.play.parentNode.classList.add('tight'); // 解説のぶん、絵を小さくしてカードを見えるようにする
+      setTimeout(reveal, 380); // 絵が縮みおわってから測る
+    }
+    // 背の低い画面で解説が隠れたら、解説の全部と、葉の頭が見える所まで送る。並べた葉に印があるときは、その葉を隠さない
+    function reveal() {
+      const top = V.play.getBoundingClientRect().top, r = say.getBoundingClientRect(), hidden = r.bottom + 56 - foot.getBoundingClientRect().top;
+      if (hidden > 0) V.play.scrollBy({ top: Math.min(hidden, (line.some((c) => c.move) ? stem.getBoundingClientRect() : r).top - top), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    // 余分な葉を、茎から池へ戻す。t の葉は、しおれて使えなくなる
+    const wilt = (t) => { for (const c of [...line]) if (c.decoy) { line.splice(line.indexOf(c), 1); if (c.t === t) c.wilt = true; } };
+    V.drag(stem, (from, to) => { V.sound.play('pick'); line.splice(to, 0, ...line.splice(from, 1)); draw(); });
+    draw();
+    return { line, parts: [stem, say, pond, foot], foot, draw, react, wilt };
+  }
+
   // onReact(mood) で、舞台の蓮の子の顔を変える。終わると {tries, hinted} を返す。
   // ear は、聞いて並べるときに、声を聞くところを作るもの。「今は聞けない」なら {mute: true} を返す
   function board(s, { want, action, onReact, ear }) {
     return new Promise((done) => {
       let tries = 0, hinted = false, over = false;
-      const cards = shuffle([...s.cards.map((t) => ({ t })), ...s.decoys.map((d) => ({ t: d.t, decoy: true }))]);
-      if (cards.length === s.cards.length + s.decoys.length && cards.slice(0, s.cards.length).every((c, i) => c.t === s.cards[i])) cards.push(cards.shift()); // はじめから答えの順にならないように
-      const line = [];
-      const stem = h('div.stem', { 'aria-label': '並べた言葉', role: 'group' }), pond = h('div.pond', { 'aria-label': '言葉のカード', role: 'group' });
-      const foot = h('div.foot'), say = h('div.react', { 'aria-live': 'polite' });
+      const { line, parts, foot, draw, react, wilt } = tray(mix(s.cards, s.decoys.map((d) => d.t)), ['並べた言葉', '言葉のカード']);
       const mean = V.viToggle(want[1] ? `${want[1]}\n→ ${s.vi}` : s.vi, { onshow: () => { if (!over && !tries) hinted = true; } });
       const ask = h('div.want', h('p', { tabindex: '-1' }, ja(want[0])), mean.button, mean.body);
 
-      const leaf = (c, i, onclick) => h(`button.leaf${c.wilt ? '.wilt' : c.move ? '.move' : ''}`, { onclick, disabled: c.wilt, title: c.move && '場所がちがう', style: `--tilt:${((i * 37) % 7) - 3}deg;--wait:${(i * 0.37) % 2}s` }, ja(c.t));
-      function draw(focus) {
-        stem.replaceChildren(...line.map((c, i) => leaf(c, i, () => { V.sound.play('drop'); line.splice(i, 1); draw('stem'); })));
-        if (!line.length) stem.append(h('span.empty', ja('葉[は]をさわって、ここに並[なら]べよう')));
-        pond.replaceChildren(...cards.map((c, i) => (line.includes(c) ? h('span.gap', ja(c.t)) : leaf(c, i, () => { V.sound.play('pick'); line.push(c); draw('pond'); }))));
-        if (focus) { const b = (focus === 'stem' ? stem : pond).querySelector('button:not(:disabled)') || foot.querySelector('button'); if (b && b.matches && document.activeElement === document.body) b.focus({ preventScroll: true }); }
-      }
-
-      function react([jaText, viText], extra) {
-        say.replaceChildren(h('p.said', ja(jaText)), h('p.why', vi(viText)), ...(extra || []));
-        V.play.parentNode.classList.add('tight'); // 解説のぶん、絵を小さくしてカードを見えるようにする
-        setTimeout(reveal, 380); // 絵が縮みおわってから測る
-      }
-      // 背の低い画面で解説が隠れたら、解説の全部と、葉の頭が見える所まで送る。並べた葉に印があるときは、その葉を隠さない
-      function reveal() {
-        const top = V.play.getBoundingClientRect().top, r = say.getBoundingClientRect(), hidden = r.bottom + 56 - foot.getBoundingClientRect().top;
-        if (hidden > 0) V.play.scrollBy({ top: Math.min(hidden, (line.some((c) => c.move) ? stem.getBoundingClientRect() : r).top - top), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      }
       function check() {
         const out = R.judge(s, line.map((c) => c.t));
         if (out.kind === 'ok') { tries += 1; finish(true); return; }
@@ -88,7 +100,7 @@
         onReact(slip ? 'flustered' : 'puzzled');
         react(slip || REACT[out.kind], [h('p.why', vi(s.tip))]);
         for (const i of out.move || []) line[i].move = true; // 並べ直すあいだも、印を残す
-        for (const c of [...line]) if (c.decoy) { line.splice(line.indexOf(c), 1); if (c.t === out.card) c.wilt = true; }
+        wilt(out.card);
         draw();
       }
       // 通じた (good) か、2回間違えて正しい文を見せるとき。順番の間違いなら、自分の並べ方 (move は動かすカード) も見せる
@@ -102,16 +114,14 @@
         });
       }
 
-      V.drag(stem, (from, to) => { V.sound.play('pick'); line.splice(to, 0, ...line.splice(from, 1)); draw(); });
       foot.append(h('button.main', { onclick: check }, ja(action)));
       const small = (on) => V.play.parentNode.classList.toggle('tight', on); // 聞くところのぶん、はじめから絵を小さくして、葉が全部見えるようにする
-      const panel = h('div.board', ask, ear && ear(() => { small(false); done({ mute: true }); }), stem, say, pond, foot);
+      const panel = h('div.board', ask, ear && ear(() => { small(false); done({ mute: true }); }), parts);
       if (ear) small(true);
-      draw();
       V.play.replaceChildren(panel);
       V.play.scrollTop = 0;
       ask.firstChild.focus({ preventScroll: true }); // キーボードと読み上げソフトが、問題文から始められるように
     });
   }
-  Object.assign(V, { board, answer, speak });
+  Object.assign(V, { board, tray, mix, answer, speak });
 })(window);

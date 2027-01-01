@@ -21,6 +21,7 @@ const FILES = [
   './rules/level.js',
   './rules/story.js',
   './rules/recall.js',
+  './rules/yomi.js',
   './rules/save.js',
   './data/kit.js',
   './data/ep1.js',

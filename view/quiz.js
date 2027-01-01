@@ -1,4 +1,4 @@
-// 朝のひとことの、聞く形と言う形。終わると {tries} を返す (1なら思い出せた)。「今は聞けない」を押したら {mute: true}
+// 朝のひとことの、聞く形・言う形と、漢字の読み。終わると {tries} を返す (1なら思い出せた)。「今は聞けない」を押したら {mute: true}
 (function (root) {
   'use strict';
   const V = root.View, R = root.Rules;
@@ -53,5 +53,50 @@
       }) }, ja('言[い]ってみた'))));
     open(panel);
   });
-  V.quiz = { mean, hear, say };
+
+  // 漢字の読みを、かなの葉で並べる。2回間違えたら、正しい読みを見せる
+  const SLIP = {
+    voice: ['「か」と「が」のような、音[おと]のちがいに気[き]をつけて。', 'Chú ý sự khác nhau như giữa “か” và “が”.'],
+    small: ['小[ちい]さい字[じ]に、気[き]をつけて。', 'Chú ý chữ nhỏ (っ, ゃ, ゅ, ょ).'],
+    long: ['のばす音[おと]に、気[き]をつけて。', 'Chú ý âm dài.'],
+    short: ['もう少[すこ]し、葉[は]がいるみたい。', 'Hình như còn thiếu chữ.'],
+    order: ['おしい！ 順番[じゅんばん]がちがうみたい。', 'Gần đúng rồi! Hình như sai thứ tự.'],
+  };
+  // カード全体を見せ、読みを聞く漢字だけ、ふりがなを「？」にする
+  function asked(q) {
+    const card = ja(q.card), ruby = [...card.querySelectorAll('ruby')].find((r) => r.firstChild.textContent === q.t);
+    ruby.className = 'asked';
+    ruby.querySelector('rt').textContent = '？';
+    return h('p.card', card);
+  }
+  const yomi = (q, { onReact }) => new Promise((done) => {
+    let tries = 0;
+    const { line, parts, foot, draw, react, wilt } = V.tray(V.mix(q.leaves, q.extras.map((d) => d.t)), ['並べた読み', 'かなの葉']);
+    const finish = (good) => {
+      onReact(good ? 'happy' : 'talk', good);
+      V.answer(panel, q.s, {
+        good, verdict: good ? '読[よ]めた！' : 'こう読[よ]むよ', report: false,
+        // ふりがなを消している人にも見えるように、読みは大きな字で書く
+        under: [h('p.reading', { lang: 'ja' }, h('b', q.t), ' ', h('span', q.r)), !good && h('p.mine', h('span', ja('さっき並[なら]べた読[よ]み')), line.map((c) => c.t).join(''))],
+        buttons: [toNext(() => done({ tries }))],
+      });
+    };
+    const check = () => {
+      const out = R.judgeYomi(q, line.map((c) => c.t));
+      if (out.kind === 'short') { react(SLIP.short); onReact('puzzled'); return; } // 足りないだけなら、間違いに数えない
+      tries += 1;
+      if (out.kind === 'ok') { finish(true); return; }
+      V.sound.play('oops');
+      if (tries >= 2) { finish(false); return; }
+      onReact('puzzled');
+      react(SLIP[out.slip || out.kind]);
+      wilt(out.t);
+      draw();
+    };
+    foot.append(h('button.main', { onclick: check }, ja('これで どう？')));
+    const panel = h('div.board.yomi', ask('色[いろ]の付[つ]いた漢字[かんじ]は、何[なん]て読[よ]む？', 'Chữ Hán được tô màu đọc thế nào?'), asked(q), parts);
+    V.play.parentNode.classList.add('tight');
+    open(panel);
+  });
+  V.quiz = { mean, hear, say, yomi };
 })(window);

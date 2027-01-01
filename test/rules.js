@@ -162,6 +162,36 @@
     eq(seen.slice(0, 3), [['2027-01-02', 1, false], ['2027-01-05', 2, false], ['2027-01-12', 3, false]]); eq(seen.slice(3).map((x) => x[1]), [3, 3]); ok(!R.isSleepy(w(), '2030-01-01'), '全部終わった花は、ずっと起きている');
     R.recalled(s, id, day, false); eq([R.bloomOf(w()), R.isSleepy(w(), '2027-12-31')], [3, true], '間違えて、長く休んだあと');
   });
+  const readings = [...new Map(Object.values(D.byId).flatMap((s) => s.cards.flatMap((c) => R.parse(c).filter((p) => p.r && p.r.length > 1).map((p) => [`${p.t}[${p.r}]`, p])))).values()];
+  const dice = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647; // 毎回同じ目が出るさいころ
+  test('漢字の読み: 読みを葉に分け、まぎらわしい葉を選ぶ', () => {
+    eq(['びょういん', 'いっかい', 'きょう', 'こころ'].map(R.leavesOf), [['びょ', 'う', 'い', 'ん'], ['い', 'っ', 'か', 'い'], ['きょ', 'う'], ['こ', 'こ', 'ろ']]);
+    const has = (r) => R.slips(R.leavesOf(r)).strong.map((d) => d.t + d.kind[0]).sort();
+    eq(has('きょう'), ['おl', 'きよs', 'ぎょv'].sort()); eq(has('いっかい'), ['がv', 'つs'].sort()); eq(has('せいかつ'), ['えl', 'がv', 'ぜv', 'うl', 'づv'].sort()); eq(has('しっぱい'), ['じv', 'つs', 'ばv'].sort());
+  });
+  test('漢字の読み: 2文字以上の読みの全部で、正しい葉から読みが作れ、余分な葉を混ぜた並びは、どれも不正解になる', () => {
+    ok(readings.length > 200, `少ない (${readings.length})`); const bad = [];
+    for (const { t, r } of readings) for (const seed of [1, 22, 333, 4444]) {
+      const leaves = R.leavesOf(r), q = { t, r, leaves, extras: R.extras(leaves, dice(seed)) }, more = q.extras.map((d) => d.t), name = `${t}[${r}] ${more}`;
+      if (leaves.length < 2 || leaves.join('') !== r || R.judgeYomi(q, leaves).kind !== 'ok') bad.push(`${name} 正しい葉`);
+      if (new Set(more).size !== 2 || more.some((x) => leaves.includes(x)) || q.extras.some((d) => !['voice', 'small', 'long'].includes(d.kind))) bad.push(`${name} 余分な葉`);
+      const walk = (made, rest, mixed) => (made === r ? mixed : rest.some((x, i) => r.startsWith(made + x) && walk(made + x, rest.filter((_, j) => j !== i), mixed || more.includes(x)))); // 余分な葉を使って、正しい読みが作れるか
+      if (walk('', [...leaves, ...more], false)) bad.push(`${name} 余分な葉でも正解`);
+      for (const d of q.extras) leaves.forEach((_, i) => { const out = R.judgeYomi(q, leaves.map((x, j) => (i === j ? d.t : x))); if (out.kind !== 'decoy' || out.t !== d.t || out.slip !== d.kind) bad.push(`${name} ${i}枚目`); });
+      if (R.judgeYomi(q, leaves.slice(1)).kind !== 'short' || R.judgeYomi(q, []).kind !== 'short') bad.push(`${name} 足りない`);
+      const back = [...leaves].reverse(); if (R.judgeYomi(q, back).kind !== (back.join('') === r ? 'ok' : 'order')) bad.push(`${name} 逆さ`);
+    }
+    none(bad, '読み');
+  });
+  test('漢字の読み: 文ごとに1つずつ出し、同じ漢字は2回出さない。読みが1文字の漢字だけの文では、出さない', () => {
+    const all = Object.values(D.byId), bad = [], short = all.filter((s) => !s.cards.some((c) => R.parse(c).some((p) => p.r && p.r.length > 1)));
+    eq(R.kanjiSet(short.map((s) => s.id)), []); ok(short.length > 0 && short.length < 40, `出ない文が ${short.length}`);
+    for (const s of all) for (const seed of [5, 66, 777]) for (const q of R.kanjiSet([s.id], new Set(), dice(seed))) {
+      const same = R.parse(q.card).filter((p) => p.t === q.t); if (q.s !== s || !s.cards.includes(q.card) || same.length !== 1 || same[0].r !== q.r) bad.push(`${s.id} ${q.t}`);
+    }
+    none(bad, '選んだ漢字');
+    const asked = new Set(), got = R.kanjiSet(all.map((s) => s.id), asked, dice(8)).map((q) => q.t); eq([new Set(got).size, asked.size], [got.length, got.length], '同じ漢字'); ok(!R.kanjiSet(all.map((s) => s.id), asked).some((q) => got.includes(q.t)), '前に出した漢字');
+  });
   // 1.4.1 までの記録 (rev 1)。days と top が無い
   const rev1 = (o) => JSON.stringify({ rev: 1, name: 'Hoa Sen', lv: 3, recent: [1, 0.5, 0], done: 1, at: null, words: {}, morning: '', opts: { ruby: false, voice: true, sfx: true }, ...o });
   test('保存: 前の形の記録を、途中でも、全部終わっていても、朝のひとことの前でも、読みこめる', () => {

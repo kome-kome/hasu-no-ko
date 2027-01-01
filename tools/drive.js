@@ -19,15 +19,23 @@
     if ($('.say')) { $('.foot .main').click(); await wait(10); $(bad ? '.yet' : '.board .main').click(); await wait(10); return 'say'; }
     const form = $('.listen') ? 'hear' : 'line'; if (bad) await wrong(); await right(); $('.board .main').click(); await wait(10); return form;
   }
-  // 部屋から、朝のひとことを rounds 回ぶん (1回3文)。miss に入れた番目 (0から) は、わざと間違える。残りがあれば、続けるかを聞く画面で止まる。[番号, 形] を返す
+  // 漢字の読みを1つ答える。bad なら、1回わざと間違える。{t, r} を返す
+  async function read(ids, bad) {
+    const t = $('.asked').firstChild.textContent, r = ids.flatMap((id) => root.Data.byId[id].cards.flatMap((c) => R.parse(c))).find((p) => p.t === t && p.r && p.r.length > 1).r, leaves = R.leavesOf(r);
+    if (bad) { leaves.slice(1).forEach(pick); [...document.querySelectorAll('.pond button.leaf')].find((b) => !leaves.includes(text(b))).click(); $('.foot .main').click(); await wait(10); clear(); }
+    leaves.forEach(pick); $('.foot .main').click(); await wait(10); if (!$('.board.good')) throw new Error(`読めない: ${t}[${r}]`);
+    $('.board .main').click(); await wait(10); return { t, r };
+  }
+  // 部屋から、朝のひとことを rounds 回ぶん (1回3文)。miss に入れた番目 (0から) は、わざと間違える。残りがあれば、続けるかを聞く画面で止まる。[番号, 形] を返す。漢字の読みは Drive.kanji に入れる
   async function morning(miss = [], rounds = 1) {
-    const out = []; $('.play .main').click();
+    const out = []; Drive.kanji = []; $('.play .main').click();
     for (let r = 0; r < rounds; r++) {
       const set = R.morningSet(root.View.save, root.View.today()); if (r) { $('dialog .main').click(); await wait(10); }
       for (const { id } of set) { Drive.id = id; out.push([id, await remember(miss.includes(out.length))]); }
+      while ($('.asked')) Drive.kanji.push(await read(set.map((x) => x.id), miss.includes(r * 3)));
     }
     return out;
   }
-  const Drive = { reach, wrong, right, go, remember, morning };
+  const Drive = { reach, wrong, right, go, remember, read, morning };
   root.Drive = Drive;
 })(window);

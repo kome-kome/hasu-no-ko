@@ -71,11 +71,11 @@
     const where = h('div.where');
     frame(st, [V.iconButton('home', '部屋へもどる', () => { run += 1; V.voice.stop(); V.go('room'); }), where]);
     let fine = true, left = 0, silent = false; // silent: 「今は聞けない」を押したので、もう聞く形を出さない
-    const grew = new Set();
+    const grew = new Set(), asked = new Set(), onReact = (m, good) => { st.mood(m); if (good) st.cheer(); };
     do {
       const set = R.morningSet(save, V.today());
       for (const [i, { id, form, extra }] of set.entries()) {
-        const s = D.byId[id], onReact = (m, good) => { st.mood(m); if (good) st.cheer(); };
+        const s = D.byId[id];
         where.replaceChildren(h('span', ja(`朝[あさ]のひとこと ${i + 1} / ${set.length}${extra ? ' おさらい' : ''}`)));
         let r = null;
         if (form === 'say' || (form !== 'line' && !silent && V.voice.ready())) {
@@ -98,6 +98,14 @@
       }
       save.morning = V.today();
       V.store();
+      // 3文が終わってから、その文の漢字を1つずつ。答えのふりがなを見た直後には出さない。結果は残さない
+      const words = R.kanjiSet(set.map((x) => x.id), asked);
+      for (const [i, q] of words.entries()) {
+        where.replaceChildren(h('span', ja(`漢字[かんじ]の読[よ]み ${i + 1} / ${words.length}`)));
+        st.speaker('me'); st.mood('puzzled');
+        await V.quiz.yomi(q, { onReact });
+        if (mine !== run) return;
+      }
       left = R.dueAll(save, V.today()).length;
     } while (left && await more(left));
     const all = fine && !left;
