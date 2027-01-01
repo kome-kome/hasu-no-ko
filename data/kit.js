@@ -6,9 +6,11 @@
   const D = root.Data = root.Data || { eps: [], units: [], byId: {} };
 
   function sentence(id, lv, row) {
-    const [g, cards, decoys, vi, tip, heads] = row, list = cards.split('|');
+    const [g, cards, decoys, vi, tip, heads] = row, list = cards.split('|'), links = R.readHeads(heads, list.length);
+    // どのカードからも、かかる先をたどれば最後のカードに着くこと。輪になっていると、判定が終わらない
+    for (const h of links) list.forEach((_, i) => { let k = i; for (let n = 0; n < list.length && k !== list.length - 1; n++) k = h[k]; if (k !== list.length - 1 || h.length !== k) throw new Error(`${id} のかかり方 '${heads}' が正しくありません`); });
     return {
-      id, lv, g, vi, tip, cards: list, heads: R.readHeads(heads, list.length),
+      id, lv, g, vi, tip, cards: list, heads: links,
       decoys: decoys.split('|').map((d) => { const [t, ja, v] = d.split('>'); return { t, slip: ja ? [ja, v] : null }; }),
     };
   }
