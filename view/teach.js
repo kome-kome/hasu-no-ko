@@ -17,8 +17,38 @@
     return a;
   }
 
-  // onReact(mood) で、舞台の蓮の子の顔を変える。終わると {tries, hinted} を返す
-  function board(s, { want, action, onReact }) {
+  const speak = (s, rate) => V.voice.say(R.plain(R.join(s.cards), V.name()), { rate });
+  // 言葉を1つずつ光らせて、いっしょに言えるようにする。声は録らない
+  function together(s, whole, button) {
+    const words = [...whole.querySelectorAll('.word')], len = s.cards.map((t) => R.kana(t, V.name()).length), total = len.reduce((a, b) => a + b, 0);
+    const spoke = speak(s, 0.7), ms = total * (spoke ? 215 : 240) + 300;
+    button.classList.add('on');
+    let at = spoke ? 150 : 0;
+    words.forEach((w, i) => { const span = (len[i] / total) * ms; setTimeout(() => w.classList.add('lit'), at); setTimeout(() => w.classList.remove('lit'), at + span); at += span; });
+    setTimeout(() => button.classList.remove('on'), at);
+  }
+
+  // 答えの画面。正しい文・声・訳・解説を出す。under は文のすぐ下に出すもの、buttons は最後の行。
+  // known: 意味がもう出ているので、訳のボタンは要らない。why: 解説を開いておく。report: 訳の間違いを知らせるリンクを出す
+  function answer(panel, s, { good, verdict, note, under, known, why, report, buttons }) {
+    V.play.parentNode.classList.remove('tight');
+    if (good) V.sound.play('good');
+    const whole = h('p.whole', V.whole(s)), mean = !known && V.viToggle(s.vi), tip = V.viToggle(s.tip, { label: 'Giải thích' });
+    const chant = h('button.quiet', { onclick: () => together(s, whole, chant) }, icon('mouth'), ja('いっしょに言[い]う'));
+    const head = h('p.verdict', { role: 'status', tabindex: '-1' }, ja(verdict));
+    panel.className = `board over ${good ? 'good' : 'shown'}`;
+    panel.replaceChildren(...[head, note && h('p.why', vi(note)), whole, under,
+      h('div.row.tools', V.voice.ready() && h('button.quiet', { onclick: () => speak(s, 0.9) }, icon('sound'), ja('聞[き]く')), chant, mean && mean.button, tip.button),
+      mean && mean.body, tip.body, report && V.report(s.id, R.join(s.cards), s.vi, `※ ${s.tip}`), h('div.row', buttons)].flat().filter(Boolean));
+    if (why) tip.button.click();
+    if (under) V.play.scrollTop = 0; // 解説を開くと下へ送られるので、くらべるものが見える所へ戻す
+    (buttons.length > 1 ? head : buttons[0]).focus({ preventScroll: true }); // ボタンが2つなら、どちらかを選んだことにならないように
+    setTimeout(() => { if (panel.isConnected) speak(s, 0.95); }, good ? 420 : 100);
+  }
+
+  // onReact(mood) で、舞台の蓮の子の顔を変える。終わると {tries, hinted} を返す。
+  // ear は、聞いて並べるときに、声を聞くところを作るもの。「今は聞けない」なら {mute: true} を返す
+  function board(s, { want, action, onReact, ear }) {
     return new Promise((done) => {
       let tries = 0, hinted = false, over = false;
       const cards = shuffle([...s.cards.map((t) => ({ t })), ...s.decoys.map((d) => ({ t: d.t, decoy: true }))]);
@@ -36,7 +66,6 @@
         pond.replaceChildren(...cards.map((c, i) => (line.includes(c) ? h('span.gap', ja(c.t)) : leaf(c, i, () => { V.sound.play('pick'); line.push(c); draw('pond'); }))));
         if (focus) { const b = (focus === 'stem' ? stem : pond).querySelector('button:not(:disabled)') || foot.querySelector('button'); if (b && b.matches && document.activeElement === document.body) b.focus({ preventScroll: true }); }
       }
-      const speak = (rate) => V.voice.say(R.plain(R.join(s.cards), V.name()), { rate });
 
       function react([jaText, viText], extra) {
         say.replaceChildren(h('p.said', ja(jaText)), h('p.why', vi(viText)), ...(extra || []));
@@ -65,43 +94,24 @@
       // 通じた (good) か、2回間違えて正しい文を見せるとき。順番の間違いなら、自分の並べ方 (move は動かすカード) も見せる
       function finish(good, move) {
         over = true;
-        V.play.parentNode.classList.remove('tight');
         onReact(good ? 'happy' : 'talk', good);
-        if (good) V.sound.play('good');
-        const whole = h('p.whole', V.whole(s));
-        const chant = h('button.quiet', { onclick: () => together(whole, chant) }, icon('mouth'), ja('いっしょに言[い]う'));
-        const why = V.viToggle(s.tip, { label: 'Giải thích' });
-        const mean2 = V.viToggle(s.vi);
-        const next = h('button.main', { onclick: () => { V.voice.stop(); done({ tries, hinted }); } }, ja('つぎへ'), icon('next'));
-        panel.classList.add('over', good ? 'good' : 'shown');
-        panel.replaceChildren(
-          h('p.verdict', { role: 'status' }, ja(good ? '通[つう]じた！' : 'こう言[い]うと、通[つう]じるよ')), whole,
-          move ? h('p.mine', h('span', ja('さっき並[なら]べた文[ぶん]')), line.map((c, i) => h(`span.word${move.includes(i) ? '.move' : ''}`, { title: move.includes(i) && '場所がちがう' }, ja(c.t)))) : '',
-          h('div.row.tools', V.voice.ready() && h('button.quiet', { onclick: () => speak(0.9) }, icon('sound'), ja('聞[き]く')), chant, mean2.button, why.button),
-          mean2.body, why.body, h('div.row', next));
-        if (!good) { why.button.click(); }
-        if (move) V.play.scrollTop = 0; // 解説を開くと下へ送られるので、2つの文を見比べられる所へ戻す
-        next.focus({ preventScroll: true });
-        setTimeout(() => speak(0.95), good ? 420 : 100);
-      }
-      // 言葉を1つずつ光らせて、いっしょに言えるようにする。声は録らない
-      function together(whole, button) {
-        const words = [...whole.querySelectorAll('.word')], len = s.cards.map((t) => R.kana(t, V.name()).length), total = len.reduce((a, b) => a + b, 0);
-        const spoke = speak(0.7), ms = total * (spoke ? 215 : 240) + 300;
-        button.classList.add('on');
-        let at = spoke ? 150 : 0;
-        words.forEach((w, i) => { const span = (len[i] / total) * ms; setTimeout(() => w.classList.add('lit'), at); setTimeout(() => w.classList.remove('lit'), at + span); at += span; });
-        setTimeout(() => button.classList.remove('on'), at);
+        answer(panel, s, {
+          good, verdict: good ? '通[つう]じた！' : 'こう言[い]うと、通[つう]じるよ', why: !good,
+          under: move && h('p.mine', h('span', ja('さっき並[なら]べた文[ぶん]')), line.map((c, i) => h(`span.word${move.includes(i) ? '.move' : ''}`, { title: move.includes(i) && '場所がちがう' }, ja(c.t)))),
+          buttons: [h('button.main', { onclick: () => { V.voice.stop(); done({ tries, hinted }); } }, ja('つぎへ'), icon('next'))],
+        });
       }
 
       V.drag(stem, (from, to) => { V.sound.play('pick'); line.splice(to, 0, ...line.splice(from, 1)); draw(); });
       foot.append(h('button.main', { onclick: check }, ja(action)));
-      const panel = h('div.board', ask, stem, say, pond, foot);
+      const small = (on) => V.play.parentNode.classList.toggle('tight', on); // 聞くところのぶん、はじめから絵を小さくして、葉が全部見えるようにする
+      const panel = h('div.board', ask, ear && ear(() => { small(false); done({ mute: true }); }), stem, say, pond, foot);
+      if (ear) small(true);
       draw();
       V.play.replaceChildren(panel);
       V.play.scrollTop = 0;
       ask.firstChild.focus({ preventScroll: true }); // キーボードと読み上げソフトが、問題文から始められるように
     });
   }
-  V.board = board;
+  Object.assign(V, { board, answer, speak });
 })(window);

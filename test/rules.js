@@ -90,25 +90,84 @@
     for (const n of [3, 2, 0]) { const now = R.dueToday(s, day); eq(now.length, n); now.forEach((id, i) => { out.push(id); R.recalled(s, id, day, i > 0); }); s.morning = day; }
     eq([...out].sort(), ids.slice(0, 5).sort());
   });
-  test('復習: 残りも続ければ、予定の日に必ず出る。1日1話で全問正解なら、15日目に終わる', () => {
-    const s = R.newSave('ハナ'), late = []; let day = '2027-01-01', n = 0;
-    for (; n < 99 && (s.done < D.eps.length || Object.values(s.words).some((w) => w.due)); n++, day = R.addDays(day, 1)) {
-      for (let now = R.dueToday(s, day); now.length; now = R.dueToday(s, day)) for (const id of now) { if (s.words[id].due !== day) late.push(id); R.recalled(s, id, day, true); }
+  // 1日1話で、朝のひとことを残りも全部続け、全問正解したときの、日ごとの記録。days 日ぶん進め、見る関数 see(日の番号, 日付, その日の1回目の問題) を呼ぶ
+  const live = (days, see, lv = 2) => {
+    const s = saveAt(lv); let day = '2027-01-01'; s.at = null;
+    for (let n = 1; n <= days; n++, day = R.addDays(day, 1)) {
+      see(n, day, R.morningSet(s, day), s);
+      for (let set = R.morningSet(s, day); set.length; set = R.morningSet(s, day)) { for (const q of set) if (!q.extra) R.recalled(s, q.id, day, true); s.morning = day; }
       if (s.done < D.eps.length) { R.startEp(s, s.done); while (s.at) { R.answered(s, R.questionAt(s), { tries: 1, hinted: false }, day); R.advance(s); } }
     }
-    none(late, '遅れた文'); eq([Object.keys(s.words).length, n], [40, 15]);
+    return s;
+  };
+  test('復習: 残りも続ければ、予定の日に必ず出る。1日1話で全問正解なら、59日目に終わる', () => {
+    const late = []; let last = 0;
+    const s = live(70, (n, day, set, now) => { const due = R.dueAll(now, day); if (due.length) last = n; for (const id of due) if (now.words[id].due !== day) late.push(id); });
+    none(late, '遅れた文'); eq([Object.keys(s.words).length, last, Object.values(s.words).every((w) => w.due === null && w.top === 5)], [40, 59, true]);
   });
-  test('復習: 間違えた文が先。言えたら3日後・7日後、その次でおしまい。間違えたら翌日', () => {
+  test('朝のひとこと: 2日目から90日目まで、毎日3文ある。同じ日に同じ文は出ず、前の日と同じ3文にもならない', () => {
+    const bad = []; let before = '', extras = 0;
+    live(90, (n, day, set) => {
+      const ids = set.map((q) => q.id), now = [...ids].sort().join(); extras += set.filter((q) => q.extra).length;
+      if (ids.length !== (n === 1 ? 0 : 3) || new Set(ids).size !== ids.length || (n > 1 && now === before)) bad.push(`${n}日目 (${now})`);
+      before = now;
+    });
+    none(bad, 'おかしな日'); ok(extras > 90, `おさらいが少ない (${extras})`);
+  });
+  test('朝のひとこと: 教えた文が少ない日は、あるだけ出す。今日教えた文と、今日思い出した文は出ない。2回目からは、おさらいでうめない', () => {
+    const s = R.newSave('ハナ'), day = '2027-01-02', idsOf = () => R.morningSet(s, day).map((q) => [q.id, q.extra]); eq(idsOf(), [], '教える前');
+    R.learned(s, ids[0], '2027-01-01', false); R.learned(s, ids[1], day, false); eq(idsOf(), [[ids[0], false]], '1文だけ');
+    R.recalled(s, ids[0], day, true); eq(idsOf(), [], '今日の分だけ'); s.words[ids[0]].due = '2027-01-09'; eq(idsOf(), [[ids[0], true]], 'おさらい'); s.morning = day; eq(idsOf(), [], '2回目');
+  });
+  test('朝のひとこと: 思い出すたびに難しい形になり、間違えると最初の形に戻る。おさらいは、まだ通っていない形を出さない', () => {
+    const s = R.newSave('ハナ'), forms = []; let day = '2027-01-01'; R.learned(s, ids[0], day, false);
+    while (s.words[ids[0]].due) { day = s.words[ids[0]].due; forms.push(R.morningSet(s, day)[0].form); R.recalled(s, ids[0], day, true); }
+    eq([forms, day], [['line', 'mean', 'hear', 'say', 'say'], '2027-02-25']);
+    R.recalled(s, ids[0], day, false); eq(R.morningSet(s, R.addDays(day, 1))[0], { id: ids[0], form: 'line', extra: false });
+    const seen = new Set(), bad = []; live(90, (n, d, set, now) => { for (const q of set) if (q.extra) { const at = R.FORMS.indexOf(q.form); seen.add(q.form); if (at < 1 || at > now.words[q.id].step) bad.push(`${n}日目 ${q.form}`); } });
+    none(bad, '難しすぎる形'); eq([...seen].sort(), ['hear', 'mean', 'say']);
+  });
+  test('復習: 間違えた文が先。言えたら3日後・7日後・14日後・30日後、その次でおしまい。間違えたら翌日', () => {
     const s = R.newSave('ハナ'); ids.slice(0, 4).forEach((id, i) => R.learned(s, id, '2027-01-01', i === 3)); eq(R.dueToday(s, '2027-01-02')[0], ids[3]);
-    const w = s.words[ids[0]]; R.recalled(s, ids[0], '2027-01-02', true); eq(w.due, '2027-01-05'); R.recalled(s, ids[0], '2027-01-05', true); eq(w.due, '2027-01-12'); R.recalled(s, ids[0], '2027-01-12', true); eq(w.due, null);
-    R.recalled(s, ids[1], '2027-01-02', false); eq(s.words[ids[1]], { step: 0, due: '2027-01-03', miss: 1 });
+    const w = s.words[ids[0]]; for (const next of ['2027-01-05', '2027-01-12', '2027-01-26', '2027-02-25', null]) { R.recalled(s, ids[0], w.due, true); eq(w.due, next); }
+    R.recalled(s, ids[1], '2027-01-02', false); eq(s.words[ids[1]], { step: 0, top: 0, due: '2027-01-03', miss: 1 });
+  });
+  test('復習: 間違えても、教え直しても、いちばん進んだ所 (top) は減らない', () => {
+    const s = R.newSave('ハナ'), w = () => [s.words[ids[0]].step, s.words[ids[0]].top]; R.learned(s, ids[0], '2027-01-01', false);
+    R.recalled(s, ids[0], '2027-01-02', true); R.recalled(s, ids[0], '2027-01-05', true); eq(w(), [2, 2]); R.recalled(s, ids[0], '2027-01-12', false); eq(w(), [0, 2], '間違えた');
+    R.recalled(s, ids[0], '2027-01-13', true); eq(w(), [1, 2], '1回言えた'); R.learned(s, ids[0], '2027-01-14', true); eq(w(), [0, 2], '教え直した');
+  });
+  test('意味を選ぶ: どの文でも、選ぶものは3つともちがい、正しい訳は1つ。場所は決まっていない', () => {
+    const bad = [], at = new Set();
+    for (const s of Object.values(D.byId)) { const c = R.choices(s); at.add(c.findIndex((x) => x.right)); if (c.length !== 3 || new Set(c.map((x) => x.vi)).size !== 3 || c.filter((x) => x.right).map((x) => x.vi).join() !== s.vi) bad.push(s.id); }
+    none(bad, 'おかしな文'); eq([...at].sort(), [0, 1, 2]);
+    const near = Object.values(D.byId).filter((s) => ['2-4-N5-A', '3-2-N5-B'].includes(s.id)); // 訳の言葉が半分同じ、ただ1組の文
+    eq(near.length, 2); for (let i = 0; i < 200; i++) ok(!R.choices(near[0]).some((c) => c.vi === near[1].vi), '訳が似た文が混ざる');
+  });
+  test('開いた日: 1か月を1つの数で残す。同じ日は1回だけ。31日も残せる', () => {
+    const s = R.newSave('ハナ'); eq(['2027-01-01', '2027-01-03', '2027-01-03', '2027-01-31', '2027-02-01'].map((d) => R.came(s, d)), [true, true, false, true, true]); eq(s.days, { '2027-01': 1 + 4 + 2 ** 30, '2027-02': 1 });
+    for (let d = 1; d <= 31; d++) R.came(s, `2027-03-${String(d).padStart(2, '0')}`); eq(s.days['2027-03'], 2 ** 31 - 1); const st = fakeStorage(); R.storeSave(st, s); eq(R.loadSave(st, 1).save, s);
   });
   test('復習: 覚えた文を教え直しても、間違えなければ予定は変わらない', () => { const s = R.newSave('ハナ'); R.learned(s, ids[0], '2027-01-01', false); R.learned(s, ids[0], '2027-01-09', false); eq(s.words[ids[0]].due, '2027-01-02'); R.learned(s, ids[0], '2027-01-09', true); eq(s.words[ids[0]].due, '2027-01-10'); });
 
   const used = () => { const s = saveAt(3); for (let i = 0; i < 7; i++) { R.answered(s, R.questionAt(s), { tries: 1 + (i % 2), hinted: false }, '2027-01-01'); R.advance(s); } s.opts.ruby = false; return s; };
   test('保存: 読み直すと、同じ所から続けられる', () => { const st = fakeStorage(), s = used(); R.storeSave(st, s); eq(R.loadSave(st, 1), { status: 'ok', save: s }); eq(R.loadSave(fakeStorage(), 1).status, 'empty'); });
+  // 1.4.1 までの記録 (rev 1)。days と top が無い
+  const rev1 = (o) => JSON.stringify({ rev: 1, name: 'Hoa Sen', lv: 3, recent: [1, 0.5, 0], done: 1, at: null, words: {}, morning: '', opts: { ruby: false, voice: true, sfx: true }, ...o });
+  test('保存: 前の形の記録を、途中でも、全部終わっていても、朝のひとことの前でも、読みこめる', () => {
+    const at = { ep: 1, scene: 2, part: 1, lv: 3, got: [ids[0]] }, half = { [ids[0]]: { step: 0, due: '2027-01-11', miss: 1 }, [ids[1]]: { step: 2, due: '2027-01-15', miss: 0 } };
+    const read = (o) => { const text = rev1(o), st = fakeStorage({ [R.KEY]: text }), { status, save } = R.loadSave(st, 1); eq(status, 'ok'); eq(st.getItem(`${R.OLD}1`), text, '直す前の控え'); eq([save.rev, save.name, save.lv, save.recent, save.opts.ruby, save.days], [2, 'Hoa Sen', 3, [1, 0.5, 0], false, {}]); ok(R.isValid(save), '形'); eq(R.fromCode(R.toCode(save)), save, '引き継ぎ'); return save; };
+    const a = read({ at, words: half, morning: '2027-01-10' }); eq([a.at, a.words], [at, { [ids[0]]: { step: 0, due: '2027-01-11', miss: 1, top: 0 }, [ids[1]]: { step: 2, due: '2027-01-15', miss: 0, top: 2 } }], '途中');
+    const b = read({ done: 4, words: Object.fromEntries(ids.slice(0, 40).map((id) => [id, { step: 3, due: null, miss: 0 }])), morning: '2027-01-15' }); eq([b.done, Object.keys(b.words).length], [4, 40]); eq(b.words[ids[0]], { step: 3, due: '2027-01-29', miss: 0, top: 3 }, '全部終わり'); eq(R.morningSet(b, '2027-01-20').length, 3, '次の日から、おさらいがある');
+    const c = read({ words: { [ids[0]]: { step: 0, due: '2027-01-02', miss: 0 } } }); eq(c.words, { [ids[0]]: { step: 0, due: '2027-01-02', miss: 0, top: 0 } }, '朝のひとことの前');
+  });
+  test('保存: 前の形の引き継ぎコードも読める。今の形なら、控えは残さない', () => {
+    const now = JSON.parse(rev1({ words: { [ids[0]]: { step: 1, due: '2027-01-05', miss: 0 } } })), save = R.fromCode(R.toCode(now)); eq([save.rev, save.words[ids[0]].top, save.days], [2, 1, {}]);
+    const st = fakeStorage(); R.storeSave(st, save); R.loadSave(st, 1); eq(st.keys(), [R.KEY]);
+    const full = fakeStorage({ [R.KEY]: JSON.stringify(now) }); full.setItem = () => { throw new Error('空きが無い'); }; eq(R.loadSave(full, 1).status, 'ok', '控えを書けなくても読める');
+  });
   test('保存: 壊れていたら、元の中身を別の名前で残す', () => {
-    for (const text of ['{', 'null', '{"rev":1}', JSON.stringify({ ...used(), lv: 9 }), JSON.stringify({ ...used(), at: { ep: 99, scene: 0, part: 0, lv: 0, got: [] } }), JSON.stringify({ ...used(), name: '<b>' })]) {
+    for (const text of ['{', 'null', '{"rev":1}', JSON.stringify({ ...used(), lv: 9 }), rev1({ lv: 9 }), JSON.stringify({ ...used(), days: { '2027-01': 0 } }), JSON.stringify({ ...used(), words: { [ids[0]]: { step: 2, top: 1, due: null, miss: 0 } } }), JSON.stringify({ ...used(), at: { ep: 99, scene: 0, part: 0, lv: 0, got: [] } }), JSON.stringify({ ...used(), name: '<b>' })]) {
       const st = fakeStorage({ [R.KEY]: text }); eq(R.loadSave(st, 5), { status: 'broken', save: null }, text.slice(0, 20)); eq(st.getItem(`${R.BROKEN}5`), text); eq(st.getItem(R.KEY), null);
     }
   });

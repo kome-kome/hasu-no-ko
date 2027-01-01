@@ -24,7 +24,7 @@
           const row = [...short];
           if (!row[4] && key === 'B') row[4] = sc.A.set[lvId][4]; // 「使ってみる」の解説は、同じ文法なので省ける
           const lv = R.LEVELS.findIndex((l) => l.id === lvId), id = `${no}-${i + 1}-${lvId}-${key}`;
-          set[lv] = D.byId[id] = sentence(id, lv, row);
+          set[lv] = D.byId[id] = { ...sentence(id, lv, row), want: h.want, at: `${no}-${i + 1}` }; // want と at は、復習で場面を思い出すときに使う
         }
         return { bg: h.bg || sc.bg, with: h.with, before: h.before.map(line), want: h.want, after: h.after.map(line), set };
       };

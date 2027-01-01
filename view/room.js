@@ -27,7 +27,7 @@
     };
     // 記録は、段を選んだときに、はじめて作る
     const choosing = (name) => {
-      const begin = (lv) => () => { V.save = R.newSave(name, lv); R.startEp(V.save, 0); V.store(); V.apply(); V.go('scene'); };
+      const begin = (lv) => () => { V.save = R.newSave(name, lv); R.came(V.save, V.today()); R.startEp(V.save, 0); V.store(); V.apply(); V.go('scene'); };
       const ask = h('p.words', { tabindex: '-1' }, ja('どのくらいの日本語[にほんご]から、この子[こ]に教[おし]えますか？'));
       body.replaceChildren(h('div.talk', ask, h('p', vi('Bạn muốn bắt đầu dạy bé từ trình độ tiếng Nhật nào?')),
         h('div.levels', R.STARTS.map((lv) => h('button.quiet', { onclick: begin(lv) }, R.LEVELS[lv].id.slice(0, 2))),
@@ -45,7 +45,9 @@
   }
 
   function room() {
-    const save = V.save, due = R.dueAll(save, V.today()).length, fresh = due > 0 && save.morning !== V.today(), doneAll = save.done >= D.eps.length;
+    const save = V.save, today = V.today(), doneAll = save.done >= D.eps.length;
+    if (R.came(save, today)) V.store();
+    const due = R.dueAll(save, today).length, ready = R.morningSet(save, today).length, fresh = ready > 0 && save.morning !== today;
     const st = V.stage({ bg: 'room', who: '', mood: 'calm' });
     const known = Object.keys(save.words).filter((id) => D.byId[id]);
     const bubble = h('p.bubble', { 'aria-live': 'polite' }, ja(fresh ? 'おはよう。教[おし]えてもらった言[い]い方[かた]、ちょっと忘[わす]れちゃった……。' : known.length ? 'さわると、おぼえた言葉[ことば]を話[はな]すよ。' : 'はじめまして……。'));
@@ -72,8 +74,8 @@
         V.go('scene');
       } }, h('span.no', String(i + 1)), h('span.t', ja(open ? ep.title : 'まだ ひみつ'), open && h('small', vi(ep.vi))), again && icon('check')));
     }));
-    // その日の1回目だけ、朝のひとことを先に出す。残りは、話のあとに控えめに置く
-    const morning = h(`button.${fresh ? 'main' : 'quiet'}`, { onclick: () => V.go('morning') }, ja(`朝[あさ]のひとこと (${fresh ? Math.min(due, R.PER_ROUND) : `あと${due}`}文[ぶん])`), icon('next'));
+    // その日の1回目だけ、朝のひとことを先に出す。予定の文が残っていれば、話のあとに控えめに置く
+    const morning = h(`button.${fresh ? 'main' : 'quiet'}`, { onclick: () => V.go('morning') }, ja(`朝[あさ]のひとこと (${fresh ? ready : `あと${due}`}文[ぶん])`), icon('next'));
     if (fresh) main.className = 'quiet';
     V.play = h('div.play', h('div.talk',
       fresh ? [h('div.row.first', morning), h('div.row.first', main)] : [h('div.row.first', main), due > 0 && h('div.row.first', morning)], eps));
