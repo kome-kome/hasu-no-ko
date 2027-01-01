@@ -24,7 +24,7 @@
       else if (v === 3) add('い', 'long');
       else if (v >= 0) add('あい'[v], 'long', true);
     });
-    add('っ', 'small', true); add('う', 'long', true);
+    add('っ', 'small', true); add('う', 'long', true); add('い', 'long', true); // 「うむ」のような短い読みでも、2枚そろうように3つ用意する
     const once = (list) => list.filter((d, i) => list.findIndex((x) => x.t === d.t) === i).map(({ t, kind }) => ({ t, kind }));
     const strong = once(found.filter((d) => !d.weak));
     return { strong, weak: once(found.filter((d) => d.weak && !strong.some((x) => x.t === d.t))) };
