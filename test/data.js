@@ -31,6 +31,11 @@
     eq([at(30, 20), at(90, 20), at(180, 20)], [0, 1, 2], '1行目'); eq([at(30, 80), at(130, 80)], [2, 3], '2行目'); eq(at(30, 53), 2, '行の間');
     eq([at(30, -90), at(180, -90)], [0, 2], '上へはみ出す'); eq([at(30, 400), at(300, 400)], [2, 3], '下へはみ出す');
   });
+  test('新しい版: 部屋にいるときだけ、1つの版で1回だけ入れかえる', () => {
+    const can = (o) => root.View.canSwap({ ready: 'hasu-no-ko-1.5.0', version: '1.4.0', at: 'room', asking: false, tried: null, ...o });
+    eq(can({}), true, '部屋'); eq(can({ tried: 'hasu-no-ko-1.4.0' }), true, '前の版で試したあと'); eq(can({ version: '1.5.0' }), false, '同じ版'); eq(can({ ready: '' }), false, '取りこむ前');
+    none(['start', 'scene', 'morning', 'ending', 'book', 'settings', undefined].filter((at) => can({ at })), '部屋の外で変わる'); eq(can({ asking: true }), false, '確認の窓'); eq(can({ tried: 'hasu-no-ko-1.5.0' }), false, '試したあと');
+  });
   test('知らせる: フォームに、番号と今の訳が入る。付けた名前は入らない', () => {
     const V = root.View, form = V.FORM, name = V.name; V.name = () => 'ハナコ';
     try {

@@ -18,7 +18,7 @@
   V.today = () => (local && query.get('day')) || R.dayOf(new Date()); // ?day=2027-01-01 は、確かめるとき用
   V.store = () => { try { R.storeSave(storage, V.save); } catch (e) { V.toast('記録[きろく]を残[のこ]せませんでした。端末[たんまつ]の空[あ]きをたしかめてください。', 'Không lưu được. Hãy kiểm tra bộ nhớ trống.'); } };
   V.show = (el) => { app.replaceChildren(el); root.scrollTo(0, 0); };
-  V.go = (id, arg) => V.screens[id](arg);
+  V.go = (id, arg) => { V.at = id; V.screens[id](arg); if (id === 'room') V.swap(); };
   V.apply = () => {
     const o = V.save ? V.save.opts : { ruby: true, voice: true, sfx: true };
     document.documentElement.classList.toggle('noruby', !o.ruby);
@@ -38,5 +38,5 @@
   if (storage.temporary) V.toast('このブラウザでは、記録[きろく]が残[のこ]りません。', 'Trình duyệt này không lưu được dữ liệu.');
 
   // 圏外でも開けるようにする。作っている間は古いファイルが残らないよう、localhost では ?app のときだけ
-  if ('serviceWorker' in navigator && (!local || query.has('app'))) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+  if ('serviceWorker' in navigator && (!local || query.has('app'))) V.watchNew();
 })(window);
